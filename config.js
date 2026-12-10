@@ -1,0 +1,26 @@
+/* =========================================================
+   AVEN ENGLISH – YOUR SETTINGS
+   This is the only file you need to edit to connect your
+   PayPal, booking calendar and social media.
+   Paste each value between the quote marks.
+   ========================================================= */
+
+const AVEN_LINKS = {
+  // Your PayPal.me username only (e.g. for paypal.me/AvenEnglish write "AvenEnglish")
+  paypalMe: "",
+
+  // Your Calendly or Cal.com booking page link
+  booking: "",
+
+  // Social media
+  whatsapp:  "https://wa.me/27739653693",
+  tiktok:    "https://www.tiktok.com/@aven.english",
+  x:         "https://x.com/AvenEnglish",
+  instagram: "",
+  linkedin:  ""
+};
+
+/* Any link that is still empty sends people to the Contact
+   page instead, so nothing on the site is ever broken.
+   Prices live on the Book and Programs pages themselves
+   (look for data-price="..." in book.html and programs.html). */

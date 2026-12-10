@@ -1,0 +1,177 @@
+const LINKS = (typeof AVEN_LINKS !== 'undefined') ? AVEN_LINKS : {};
+
+// ---------- Mobile menu ----------
+const toggle = document.querySelector('.nav-toggle');
+const nav = document.querySelector('.nav');
+if (toggle && nav) {
+  toggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+}
+
+// ---------- Links from config.js ----------
+document.querySelectorAll('[data-link]').forEach(el => {
+  const url = LINKS[el.dataset.link] || '';
+  if (url) {
+    el.href = url;
+    if (/^https?:/.test(url)) { el.target = '_blank'; el.rel = 'noopener'; }
+  } else {
+    el.href = 'contact.html';
+  }
+});
+
+document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+
+// ---------- Cart ----------
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem('aven-cart')) || []; } catch (e) { return memCart; } },
+  set(v) { memCart = v; try { localStorage.setItem('aven-cart', JSON.stringify(v)); } catch (e) {} }
+};
+let memCart = [];
+
+const drawer = document.querySelector('.cart-drawer');
+const overlay = document.querySelector('.cart-overlay');
+
+function openCart() {
+  if (!drawer) return;
+  drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+  overlay.hidden = false;
+}
+function closeCart() {
+  if (!drawer) return;
+  drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
+  overlay.hidden = true;
+}
+
+function renderCart() {
+  const cart = store.get();
+  document.querySelectorAll('.cart-count').forEach(c => {
+    c.textContent = cart.length;
+    c.style.display = cart.length ? 'grid' : 'none';
+  });
+  if (!drawer) return;
+  const list = drawer.querySelector('.cart-items');
+  list.innerHTML = '';
+  let total = 0;
+  cart.forEach((it, i) => {
+    total += Number(it.price);
+    const li = document.createElement('li');
+    li.innerHTML = `<div><b></b><span></span></div><div class="ci-right"><b>$${Number(it.price).toFixed(2)}</b><button type="button" aria-label="Remove">Remove</button></div>`;
+    li.querySelector('div b').textContent = it.name;
+    li.querySelector('div span').textContent = it.option;
+    li.querySelector('button').addEventListener('click', () => {
+      const c = store.get(); c.splice(i, 1); store.set(c); renderCart();
+    });
+    list.appendChild(li);
+  });
+  drawer.querySelector('.cart-empty').style.display = cart.length ? 'none' : 'block';
+  drawer.querySelector('.cart-foot').style.display = cart.length ? 'block' : 'none';
+  drawer.querySelector('.cart-total b').textContent = '$' + total.toFixed(2);
+  const pay = drawer.querySelector('.cart-checkout');
+  if (LINKS.paypalMe) {
+    pay.href = `https://www.paypal.me/${LINKS.paypalMe}/${total.toFixed(2)}USD`;
+    pay.target = '_blank'; pay.rel = 'noopener';
+  } else {
+    pay.href = 'contact.html';
+  }
+}
+
+function addItem(item) {
+  const c = store.get(); c.push(item); store.set(c);
+  renderCart(); openCart();
+}
+
+// Picker (length + pack, or simple options)
+const pOverlay = document.querySelector('.picker-overlay');
+const PACKS = [['Single lesson', 1], ['5-lesson pack (save 5%)', 5], ['10-lesson pack (save 10%)', 10]];
+let pCard = null, pMode = 'simple', pData = null;
+
+function radio(group, label, price, checked) {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="radio" name="${group}" ${checked ? 'checked' : ''}><span><b></b><em></em></span>`;
+  const inp = l.querySelector('input');
+  inp.value = label;
+  l.querySelector('b').textContent = label;
+  l.querySelector('em').textContent = price;
+  return l;
+}
+function current() {
+  const len = pOverlay.querySelector('.len-opts input:checked');
+  if (pMode === 'simple') return { option: len.value, price: Number(len.dataset.price) };
+  const packIdx = Number(pOverlay.querySelector('.pack-opts input:checked').dataset.i);
+  const price = pData[len.value][packIdx];
+  return { option: `${len.value} · ${PACKS[packIdx][0].replace(/ \(.*\)/, '')}`, price };
+}
+function refresh() {
+  if (pMode === 'packs') {
+    const len = pOverlay.querySelector('.len-opts input:checked').value;
+    pOverlay.querySelectorAll('.pack-opts label').forEach((l, i) => {
+      l.querySelector('em').textContent = 'US$' + pData[len][i];
+    });
+  }
+  pOverlay.querySelector('.picker-add').textContent = `Add to cart · US$${current().price}`;
+}
+function openPicker(card) {
+  pCard = card;
+  pOverlay.querySelector('.picker-sub').textContent = card.dataset.name;
+  const lenBox = pOverlay.querySelector('.len-opts');
+  const packBox = pOverlay.querySelector('.pack-opts');
+  lenBox.innerHTML = ''; packBox.innerHTML = '';
+  if (card.dataset.prices) {
+    pMode = 'packs';
+    pData = JSON.parse(card.dataset.prices);
+    const lens = Object.keys(pData);
+    lens.forEach((len, i) => {
+      const l = radio('len', len, 'from US$' + pData[len][0], i === lens.length - 1);
+      lenBox.appendChild(l);
+    });
+    PACKS.forEach(([lab], i) => {
+      const l = radio('pack', lab, '', i === 0);
+      l.querySelector('input').dataset.i = i;
+      packBox.appendChild(l);
+    });
+    pOverlay.querySelector('.len-label').textContent = 'Lesson length';
+    pOverlay.querySelector('.pack-label').hidden = false;
+  } else {
+    pMode = 'simple';
+    const opts = card.dataset.options.split(';').map(o => o.split('|'));
+    opts.forEach(([lab, price], i) => {
+      const l = radio('len', lab, 'US$' + price, i === 0);
+      l.querySelector('input').dataset.price = price;
+      lenBox.appendChild(l);
+    });
+    pOverlay.querySelector('.len-label').textContent = 'Choose an option';
+    pOverlay.querySelector('.pack-label').hidden = true;
+  }
+  pOverlay.querySelectorAll('input').forEach(i => i.addEventListener('change', refresh));
+  refresh();
+  pOverlay.hidden = false;
+  lenBox.querySelector('input:checked').focus();
+}
+function closePicker() { if (pOverlay) pOverlay.hidden = true; }
+pOverlay?.querySelector('.picker-close').addEventListener('click', closePicker);
+pOverlay?.addEventListener('click', e => { if (e.target === pOverlay) closePicker(); });
+pOverlay?.querySelector('.picker-add').addEventListener('click', () => {
+  const c = current();
+  addItem({ name: pCard.dataset.name, option: c.option, price: c.price });
+  closePicker();
+});
+
+document.querySelectorAll('.book-now').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const card = btn.closest('[data-options],[data-prices]');
+    if (!card.dataset.prices) {
+      const opts = card.dataset.options.split(';').map(o => o.split('|'));
+      if (opts.length === 1) { addItem({ name: card.dataset.name, option: opts[0][0], price: opts[0][1] }); return; }
+    }
+    if (pOverlay) openPicker(card);
+  });
+});
+
+document.querySelectorAll('.cart-btn').forEach(b => b.addEventListener('click', openCart));
+document.querySelector('.cart-close')?.addEventListener('click', closeCart);
+overlay?.addEventListener('click', closeCart);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCart(); closePicker(); } });
+
+renderCart();
