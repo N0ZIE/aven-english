@@ -396,3 +396,20 @@ img{max-width:100%;display:block}
 .cart-paystack[hidden],.cart-done[hidden]{display:none}
 .cart-done{background:var(--blue-soft);border-radius:14px;padding:18px;text-align:center}
 .cart-done p{color:var(--muted);font-size:.9rem;margin:4px 0 12px}
+
+/* Schedule page */
+.sched-wrap{max-width:980px}
+.sched-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.sched-tabs[hidden],.sched-tabs button[hidden]{display:none}
+.sched-tabs button{font:600 .92rem "Poppins",sans-serif;padding:10px 18px;border-radius:999px;border:1.5px solid #dfe5f2;background:#fff;color:var(--navy-800);cursor:pointer}
+.sched-tabs button[aria-selected="true"]{background:var(--navy-800);border-color:var(--navy-800);color:#fff}
+.sched-cal{background:#fff;border:1px solid #e3e9f6;border-radius:22px;min-height:560px;overflow:hidden}
+.sched-empty{display:grid;place-items:center;text-align:center;gap:10px;min-height:560px;padding:32px}
+.sched-empty b{font-family:"Poppins";font-size:1.2rem;color:var(--navy-900)}
+.sched-empty p{color:var(--muted);max-width:380px}
+.sched-notes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.sched-notes > div{background:var(--blue-soft);border-radius:16px;padding:18px 20px}
+.sched-notes b{color:var(--navy-900);font-family:"Poppins"}
+.sched-notes p{color:#3b4766;font-size:.92rem;margin-top:2px}
+@media (max-width:680px){.sched-notes{grid-template-columns:1fr}.sched-cal,.sched-empty{min-height:420px}}
+.sched-empty{align-content:center}

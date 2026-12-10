@@ -15,8 +15,12 @@ const AVEN_LINKS = {
   // How many rand to charge per US dollar for Paystack card payments (e.g. 18.50)
   usdToZar: "",
 
-  // Your Calendly or Cal.com booking page link
-  booking: "",
+  // Your Cal.com booking links, one per lesson length (e.g. "avenenglish/60min").
+  // Write only the part after cal.com/
+  calTrial: "",
+  cal30: "",
+  cal45: "",
+  cal60: "",
 
   // Social media
   whatsapp:  "https://wa.me/27739653693",

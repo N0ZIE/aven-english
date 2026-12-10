@@ -95,7 +95,15 @@ function loadPaystack() {
     document.head.appendChild(sc);
   });
 }
+function lessonType(cart) {
+  const first = cart[0] || {};
+  if (/trial/i.test(first.name || '')) return 'trial';
+  const m = String(first.option || '').match(/(30|45|60) min/);
+  return m ? m[1] : '60';
+}
 function paymentDone() {
+  const type = lessonType(store.get());
+  drawer.querySelector('.cart-sched').href = 'schedule.html#' + type;
   store.set([]); renderCart();
   drawer.querySelector('.cart-empty').style.display = 'none';
   drawer.querySelector('.cart-foot').style.display = 'block';
@@ -232,4 +240,33 @@ if (location.hash === '#trial-checkout') {
   if (!c.some(i => i.name === 'Trial Lesson')) { c.push({ name: 'Trial Lesson', option: '30 min', price: '4.99' }); store.set(c); }
   renderCart(); openCart();
   history.replaceState(null, '', location.pathname + '#trial');
+}
+
+// ---------- Schedule page: Cal.com calendar ----------
+const calBox = document.getElementById('cal-inline');
+if (calBox) {
+  const links = { trial: LINKS.calTrial, '30': LINKS.cal30, '45': LINKS.cal45, '60': LINKS.cal60 };
+  const tabs = document.querySelectorAll('.sched-tabs button');
+  const available = Object.keys(links).filter(k => links[k]);
+  tabs.forEach(t => { if (!links[t.dataset.type]) t.hidden = true; });
+  let calReady = false;
+  function loadCal() {
+    if (calReady) return; calReady = true;
+    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+    Cal("init", { origin: "https://cal.com" });
+  }
+  function show(type) {
+    tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.type === type));
+    calBox.innerHTML = '';
+    loadCal();
+    Cal("inline", { elementOrSelector: "#cal-inline", calLink: links[type], layout: "month_view" });
+    Cal("ui", { styles: { branding: { brandColor: "#2f5bdc" } }, hideEventTypeDetails: false, layout: "month_view" });
+  }
+  if (available.length) {
+    const wanted = location.hash.slice(1);
+    show(available.includes(wanted) ? wanted : available[available.length - 1]);
+    tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.type)));
+  } else {
+    document.querySelector('.sched-tabs').hidden = true;
+  }
 }
