@@ -103,7 +103,7 @@
       <div><b>Your pace</b><p>Standard: 2 lessons a week · Fast track: 3 a week · Relaxed: 1 a week. The number of lessons stays the same.</p></div>
       <div><b>One simple price</b><p>Every level course is US$299, so moving up never costs more.</p></div>
     </div>
-    <p class="note">Not sure of your level? <a href="book.html#trial">Book a trial lesson</a> and we'll find it together.</p>
+    <p class="note">Not sure of your level? <a href="book.html#trial-checkout">Book a trial lesson</a> and we'll find it together.</p>
   </div>
 </section>
 
@@ -128,7 +128,7 @@
         <h2>Ready to find your level?</h2>
         <p>Start with a 30-minute trial lesson. We'll assess your English and map out your next step.</p>
       </div>
-      <a class="btn btn-yellow" href="book.html#trial">Book a trial lesson – $4.99</a>
+      <a class="btn btn-yellow" href="book.html#trial-checkout">Book a trial lesson – $4.99</a>
     </div>
   </div>
 </section>
@@ -140,9 +140,16 @@
   <p class="cart-empty">Your cart is empty.</p>
   <div class="cart-foot">
     <div class="cart-total"><span>Total</span><b>$0.00</b></div>
-    <a class="btn btn-yellow cart-checkout" href="contact.html">1. Pay with PayPal</a>
-    <a class="btn btn-ghost cart-schedule" data-link="booking" href="contact.html">2. Choose your lesson time</a>
-    <p class="cart-help">After paying, pick your time. Your lesson link arrives by email.</p>
+    <label class="cart-email-label" for="cart-email">Your email (for your receipt and lesson link)</label>
+    <input class="cart-email" id="cart-email" type="email" placeholder="you@example.com" autocomplete="email">
+    <a class="btn btn-yellow cart-checkout" href="contact.html">Pay with PayPal (USD)</a>
+    <button class="btn btn-blue cart-paystack" type="button" hidden>Pay by card · <span class="zar"></span></button>
+    <p class="cart-help">Card payments through Paystack are charged in South African rand at the amount shown. After paying, you'll choose your lesson time.</p>
+    <div class="cart-done" hidden>
+      <b>Payment received, thank you!</b>
+      <p>Now choose your lesson time. Your lesson link arrives by email.</p>
+      <a class="btn btn-ghost" data-link="booking" href="contact.html">Choose your lesson time</a>
+    </div>
   </div>
 </aside>
 <div class="picker-overlay" hidden>

@@ -75,7 +75,57 @@ function renderCart() {
   } else {
     pay.href = 'contact.html';
   }
+  const ps = drawer.querySelector('.cart-paystack');
+  const rate = Number(LINKS.usdToZar);
+  if (LINKS.paystackKey && rate > 0 && cart.length) {
+    ps.hidden = false;
+    ps.querySelector('.zar').textContent = 'R' + (total * rate).toFixed(2);
+  } else {
+    ps.hidden = true;
+  }
 }
+
+// ---------- Paystack card payments (charged in ZAR) ----------
+function loadPaystack() {
+  return new Promise((resolve, reject) => {
+    if (window.PaystackPop) return resolve();
+    const sc = document.createElement('script');
+    sc.src = 'https://js.paystack.co/v2/inline.js';
+    sc.onload = resolve; sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+}
+function paymentDone() {
+  store.set([]); renderCart();
+  drawer.querySelector('.cart-empty').style.display = 'none';
+  drawer.querySelector('.cart-foot').style.display = 'block';
+  drawer.querySelectorAll('.cart-total,.cart-email-label,.cart-email,.cart-checkout,.cart-paystack,.cart-help').forEach(el => el.style.display = 'none');
+  drawer.querySelector('.cart-done').hidden = false;
+}
+drawer?.querySelector('.cart-paystack')?.addEventListener('click', async () => {
+  const emailEl = drawer.querySelector('.cart-email');
+  const email = emailEl.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailEl.focus(); emailEl.classList.add('invalid'); return; }
+  emailEl.classList.remove('invalid');
+  const cart = store.get();
+  const totalUsd = cart.reduce((a, it) => a + Number(it.price), 0);
+  const cents = Math.round(totalUsd * Number(LINKS.usdToZar) * 100);
+  try {
+    await loadPaystack();
+    const popup = new PaystackPop();
+    popup.newTransaction({
+      key: LINKS.paystackKey,
+      email,
+      amount: cents,
+      currency: 'ZAR',
+      metadata: { custom_fields: [{ display_name: 'Order', variable_name: 'order', value: cart.map(i => `${i.name} (${i.option})`).join('; ') }] },
+      onSuccess: () => paymentDone(),
+      onCancel: () => {}
+    });
+  } catch (e) {
+    drawer.querySelector('.cart-help').textContent = 'Card payments could not load right now. Please try PayPal, or contact us.';
+  }
+});
 
 function addItem(item) {
   const c = store.get(); c.push(item); store.set(c);
@@ -175,3 +225,11 @@ overlay?.addEventListener('click', closeCart);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCart(); closePicker(); } });
 
 renderCart();
+
+// Trial button from other pages: add the trial and open the cart
+if (location.hash === '#trial-checkout') {
+  const c = store.get();
+  if (!c.some(i => i.name === 'Trial Lesson')) { c.push({ name: 'Trial Lesson', option: '30 min', price: '4.99' }); store.set(c); }
+  renderCart(); openCart();
+  history.replaceState(null, '', location.pathname + '#trial');
+}

@@ -9,6 +9,12 @@ const AVEN_LINKS = {
   // Your PayPal.me username only (e.g. for paypal.me/AvenEnglish write "AvenEnglish")
   paypalMe: "",
 
+  // Paystack: your PUBLIC key (starts with pk_live_ or pk_test_). Never paste the secret key here.
+  paystackKey: "",
+
+  // How many rand to charge per US dollar for Paystack card payments (e.g. 18.50)
+  usdToZar: "",
+
   // Your Calendly or Cal.com booking page link
   booking: "",
 

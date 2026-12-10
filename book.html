@@ -84,7 +84,7 @@
       <h2>How booking works</h2>
       <div class="how-grid">
         <div><span>1</span><div><h4>Choose a lesson</h4><p>Pick the type, length and pack that fit your goals.</p></div></div>
-        <div><span>2</span><div><h4>Pay securely</h4><p>Check out with PayPal in a few clicks.</p></div></div>
+        <div><span>2</span><div><h4>Pay securely</h4><p>Check out with PayPal or your bank card in a few clicks.</p></div></div>
         <div><span>3</span><div><h4>Select a time and join</h4><p>Pick a slot from the calendar and meet your teacher online.</p></div></div>
       </div>
     </div>
@@ -100,9 +100,16 @@
   <p class="cart-empty">Your cart is empty.</p>
   <div class="cart-foot">
     <div class="cart-total"><span>Total</span><b>$0.00</b></div>
-    <a class="btn btn-yellow cart-checkout" href="contact.html">1. Pay with PayPal</a>
-    <a class="btn btn-ghost cart-schedule" data-link="booking" href="contact.html">2. Choose your lesson time</a>
-    <p class="cart-help">After paying, pick your time. Your lesson link arrives by email.</p>
+    <label class="cart-email-label" for="cart-email">Your email (for your receipt and lesson link)</label>
+    <input class="cart-email" id="cart-email" type="email" placeholder="you@example.com" autocomplete="email">
+    <a class="btn btn-yellow cart-checkout" href="contact.html">Pay with PayPal (USD)</a>
+    <button class="btn btn-blue cart-paystack" type="button" hidden>Pay by card · <span class="zar"></span></button>
+    <p class="cart-help">Card payments through Paystack are charged in South African rand at the amount shown. After paying, you'll choose your lesson time.</p>
+    <div class="cart-done" hidden>
+      <b>Payment received, thank you!</b>
+      <p>Now choose your lesson time. Your lesson link arrives by email.</p>
+      <a class="btn btn-ghost" data-link="booking" href="contact.html">Choose your lesson time</a>
+    </div>
   </div>
 </aside>
 <div class="picker-overlay" hidden>

@@ -389,3 +389,10 @@ img{max-width:100%;display:block}
 .sq-meta{align-self:end;margin:0 0 12px}
 .sq-foot{align-self:end;margin-top:0}
 @media (max-width:760px){.sq{min-height:0}}
+.cart-email-label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px}
+.cart-email{width:100%;padding:12px 14px;border:1px solid #dfe5f2;border-radius:12px;font:inherit;margin-bottom:12px}
+.cart-email:focus{outline:2px solid var(--blue);border-color:transparent}
+.cart-email.invalid{border-color:#d33;outline-color:#d33}
+.cart-paystack[hidden],.cart-done[hidden]{display:none}
+.cart-done{background:var(--blue-soft);border-radius:14px;padding:18px;text-align:center}
+.cart-done p{color:var(--muted);font-size:.9rem;margin:4px 0 12px}
