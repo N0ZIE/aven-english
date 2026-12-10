@@ -413,3 +413,8 @@ img{max-width:100%;display:block}
 .sched-notes p{color:#3b4766;font-size:.92rem;margin-top:2px}
 @media (max-width:680px){.sched-notes{grid-template-columns:1fr}.sched-cal,.sched-empty{min-height:420px}}
 .sched-empty{align-content:center}
+.posts:empty{display:none}
+.posts-empty{text-align:center;background:#fff;border:1px dashed #cdd7ee;border-radius:20px;padding:48px 24px;display:grid;gap:8px;justify-items:center}
+.posts-empty b{font-family:"Poppins";font-size:1.2rem;color:var(--navy-900)}
+.posts-empty p{color:var(--muted);margin-bottom:8px}
+.posts:not(:empty) + .posts-empty{display:none}
