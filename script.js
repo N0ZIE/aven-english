@@ -107,10 +107,10 @@ function refresh() {
   if (pMode === 'packs') {
     const len = pOverlay.querySelector('.len-opts input:checked').value;
     pOverlay.querySelectorAll('.pack-opts label').forEach((l, i) => {
-      l.querySelector('em').textContent = 'US$' + pData[len][i];
+      l.querySelector('em').textContent = 'US$' + Number(pData[len][i]).toFixed(2);
     });
   }
-  pOverlay.querySelector('.picker-add').textContent = `Add to cart · US$${current().price}`;
+  pOverlay.querySelector('.picker-add').textContent = `Add to cart · US$${Number(current().price).toFixed(2)}`;
 }
 function openPicker(card) {
   pCard = card;
@@ -123,7 +123,7 @@ function openPicker(card) {
     pData = JSON.parse(card.dataset.prices);
     const lens = Object.keys(pData);
     lens.forEach((len, i) => {
-      const l = radio('len', len, 'from US$' + pData[len][0], i === lens.length - 1);
+      const l = radio('len', len, 'from US$' + Number(pData[len][0]).toFixed(2), i === lens.length - 1);
       lenBox.appendChild(l);
     });
     PACKS.forEach(([lab], i) => {
@@ -137,7 +137,7 @@ function openPicker(card) {
     pMode = 'simple';
     const opts = card.dataset.options.split(';').map(o => o.split('|'));
     opts.forEach(([lab, price], i) => {
-      const l = radio('len', lab, 'US$' + price, i === 0);
+      const l = radio('len', lab, 'US$' + Number(price).toFixed(2), i === 0);
       l.querySelector('input').dataset.price = price;
       lenBox.appendChild(l);
     });
