@@ -19,7 +19,7 @@ const AVEN_LINKS = {
   // Write only the part after cal.com/
   calTrial: "nozizwe-khumalo-akhbhr/trial-lesson",
   cal30: "nozizwe-khumalo-akhbhr/30min",
-  cal45: "nozizwe-khumalo-akhbhr/15min",
+  cal45: "nozizwe-khumalo-akhbhr/45min",
   cal60: "nozizwe-khumalo-akhbhr/lesson",
 
   // Social media
