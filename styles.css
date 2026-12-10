@@ -377,3 +377,15 @@ img{max-width:100%;display:block}
 @media (max-width:760px){.sqgrid,.sqgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.sq{aspect-ratio:auto;min-height:230px}}
 @media (max-width:440px){.sqgrid,.sqgrid.four{grid-template-columns:1fr}.sq{min-height:0}}
 .sq p{margin-bottom:12px}
+
+/* Alignment: cards share rows so titles, text, details and prices line up */
+.sq{aspect-ratio:auto;overflow:visible;display:grid;grid-template-rows:subgrid;row-gap:0;min-height:0}
+.sqgrid .sq{grid-row:span 4}
+.sqgrid .sq.course{grid-row:span 5}
+.sq-icon,.sq .lvl{align-self:start}
+.sq .lvl{justify-self:start;margin-bottom:12px}
+.sq h3{align-self:start}
+.sq p{align-self:start;margin-bottom:12px}
+.sq-meta{align-self:end;margin:0 0 12px}
+.sq-foot{align-self:end;margin-top:0}
+@media (max-width:760px){.sq{min-height:0}}
