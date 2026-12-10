@@ -17,10 +17,10 @@ const AVEN_LINKS = {
 
   // Your Cal.com booking links, one per lesson length (e.g. "avenenglish/60min").
   // Write only the part after cal.com/
-  calTrial: "",
-  cal30: "",
-  cal45: "",
-  cal60: "",
+  calTrial: "nozizwe-khumalo-akhbhr/trial-lesson",
+  cal30: "nozizwe-khumalo-akhbhr/30min",
+  cal45: "nozizwe-khumalo-akhbhr/15min",
+  cal60: "nozizwe-khumalo-akhbhr/lesson",
 
   // Social media
   whatsapp:  "https://wa.me/27739653693",
