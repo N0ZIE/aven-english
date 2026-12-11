@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create account | Aven English</title>
-<meta name="description" content="Create your Aven English student account.">
+<title>Register | Aven English</title>
+<meta name="description" content="Register as an Aven English student.">
 <link rel="icon" href="images/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +26,7 @@
       <a href="contact.html">Contact</a>
     </nav>
     <div class="header-actions">
-      <a class="account-btn" href="signup.html">Create account</a>
+      <a class="account-btn" href="signup.html">Register</a>
       <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </div>
@@ -35,24 +35,27 @@
 <section class="page-hero compact">
   <div class="container">
     <span class="eyebrow" style="color:var(--yellow)">Join Aven English</span>
-    <h1>Create your student account</h1>
-    <p>Tell us a little about yourself and your goals. We'll set up your account and personal learning plan.</p>
+    <h1>Register as a student</h1>
+    <p>Tell me a little about yourself and your goals. I'll get in touch with a personal learning plan, and then you can book your lessons.</p>
   </div>
 </section>
 <section class="section tight">
   <div class="container" style="max-width:640px">
-    <form class="form" name="signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="thank-you.html">
+    <form class="form" name="signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="welcome.html">
       <input type="hidden" name="form-name" value="signup">
       <p style="display:none"><label>Leave this empty <input name="bot-field"></label></p>
       <h2>Your details</h2>
       <label for="s-name">Full name *</label><input id="s-name" name="name" required>
       <label for="s-email">Email *</label><input id="s-email" name="email" type="email" required>
+      <label for="s-wa">WhatsApp number (optional)</label><input id="s-wa" name="whatsapp" type="tel" placeholder="+27 ...">
       <label for="s-country">Country</label><input id="s-country" name="country">
       <label for="s-level">Your English level (if you know it)</label>
       <select id="s-level" name="level"><option>Not sure</option><option>A1 – Beginner</option><option>A2 – Elementary</option><option>B1 – Intermediate</option><option>B2 – Upper intermediate</option></select>
       <label for="s-goal">What is your main goal?</label>
       <select id="s-goal" name="goal"><option>Everyday conversation</option><option>English for work</option><option>IELTS exam</option><option>English for my child</option><option>School homework help</option></select>
-      <button class="btn btn-yellow" type="submit">Create account</button>
+      <label for="s-parent" style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="s-parent" name="registering-for-child" type="checkbox" value="yes" style="width:auto;margin:0"> I'm a parent registering for my child</label>
+      <p style="font-size:.88rem;color:var(--muted);margin:6px 0 4px">By registering, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      <button class="btn btn-yellow" type="submit">Register</button>
     </form>
   </div>
 </section>
