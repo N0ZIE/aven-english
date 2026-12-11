@@ -509,3 +509,10 @@ img{max-width:100%;display:block}
 .wa-float i{font-size:1.5rem}
 @media (max-width:680px){.wa-float span{display:none}.wa-float{padding:14px}}
 .nav{gap:26px}
+@media (max-width:1180px){
+  .nav-toggle{display:block}
+  .nav{position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:8px 24px 18px;box-shadow:0 12px 24px rgba(15,27,61,.08);display:none}
+  .nav.open{display:flex}
+  .nav a{padding:12px 0;border-bottom:1px solid #eef1f8}
+  .nav a::after{display:none}
+}
