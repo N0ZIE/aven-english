@@ -432,3 +432,4 @@ img{max-width:100%;display:block}
 .picker-opts .pack .save-amt{white-space:normal}
 .picker-opts .pack em{flex-shrink:0}
 @media (max-width:400px){.picker-opts .pack b{white-space:normal}}
+.hero-inner{grid-template-columns:minmax(0,640px);min-height:520px;align-content:center}
