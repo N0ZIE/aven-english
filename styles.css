@@ -427,3 +427,8 @@ img{max-width:100%;display:block}
 .save-amt{display:block;font-size:.78rem;font-weight:600;color:#1f8a4c;margin-top:2px}
 .picker-opts span.save-tag{display:inline-block;padding:2px 8px;border:0;border-radius:999px;background:var(--yellow);margin-left:6px;transition:none}
 .picker-opts input:checked + span span.save-tag{background:var(--yellow)}
+.picker-opts .pack span{gap:10px}
+.picker-opts .pack b{white-space:nowrap;font-size:.95rem}
+.picker-opts .pack .save-amt{white-space:normal}
+.picker-opts .pack em{flex-shrink:0}
+@media (max-width:400px){.picker-opts .pack b{white-space:normal}}
