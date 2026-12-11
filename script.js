@@ -143,7 +143,7 @@ function addItem(item) {
 // Picker (length + pack, or simple options)
 const pOverlay = document.querySelector('.picker-overlay');
 const PACKS = [['Single lesson', 1], ['5-lesson pack (save 5%)', 5], ['10-lesson pack (save 10%)', 10]];
-let pCard = null, pMode = 'simple', pData = null;
+let pCard = null, pMode = 'simple', pData = null, pFirst = 0;
 
 function radio(group, label, price, checked) {
   const l = document.createElement('label');
@@ -164,7 +164,8 @@ function current() {
 function refresh() {
   if (pMode === 'packs') {
     const len = pOverlay.querySelector('.len-opts input:checked').value;
-    pOverlay.querySelectorAll('.pack-opts label').forEach((l, i) => {
+    pOverlay.querySelectorAll('.pack-opts label').forEach(l => {
+      const i = Number(l.querySelector('input').dataset.i);
       l.querySelector('em').textContent = 'US$' + Number(pData[len][i]).toFixed(2);
     });
   }
@@ -179,13 +180,15 @@ function openPicker(card) {
   if (card.dataset.prices) {
     pMode = 'packs';
     pData = JSON.parse(card.dataset.prices);
+    pFirst = card.hasAttribute('data-packs-only') ? 1 : 0;
     const lens = Object.keys(pData);
     lens.forEach((len, i) => {
-      const l = radio('len', len, 'from US$' + Number(pData[len][0]).toFixed(2), i === lens.length - 1);
+      const l = radio('len', len, 'from US$' + Number(pData[len][pFirst]).toFixed(2), i === lens.length - 1);
       lenBox.appendChild(l);
     });
     PACKS.forEach(([lab], i) => {
-      const l = radio('pack', lab, '', i === 0);
+      if (i < pFirst) return;
+      const l = radio('pack', lab, '', i === pFirst);
       l.querySelector('input').dataset.i = i;
       packBox.appendChild(l);
     });
