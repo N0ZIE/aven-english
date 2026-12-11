@@ -458,3 +458,4 @@ img{max-width:100%;display:block}
 .form-note{font-size:.85rem;color:#aeb8d2;text-align:center;margin-top:12px}
 @media (max-width:1020px){.reviews{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:680px){.reviews{grid-template-columns:1fr}}
+[hidden]{display:none!important}

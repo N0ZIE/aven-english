@@ -16,6 +16,8 @@ document.querySelectorAll('[data-link]').forEach(el => {
   if (url) {
     el.href = url;
     if (/^https?:/.test(url)) { el.target = '_blank'; el.rel = 'noopener'; }
+  } else if (el.hasAttribute('data-hide-empty')) {
+    (el.closest('li') || el).hidden = true;
   } else {
     el.href = 'contact.html';
   }

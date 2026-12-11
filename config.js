@@ -26,7 +26,8 @@ const AVEN_LINKS = {
   whatsapp:  "https://wa.me/27739653693",
   tiktok:    "https://www.tiktok.com/@aven.english",
   x:         "https://x.com/AvenEnglish",
-  instagram: "",
+  instagram: "https://www.instagram.com/avenenglish",
+  facebook:  "",
   linkedin:  ""
 };
 
