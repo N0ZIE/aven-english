@@ -433,3 +433,28 @@ img{max-width:100%;display:block}
 .picker-opts .pack em{flex-shrink:0}
 @media (max-width:400px){.picker-opts .pack b{white-space:normal}}
 .hero-inner{grid-template-columns:minmax(0,640px);min-height:520px;align-content:center}
+
+/* Reviews */
+.reviews-sec{padding-top:0}
+.reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.reviews:empty{display:none}
+.review{background:#fff;border:1px solid #e3e9f6;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.review-stars{color:var(--yellow-dark);font-size:1.1rem;letter-spacing:2px}
+.review-text{color:#2b3555;flex:1}
+.review-who b{display:block;color:var(--navy-900);font-family:"Poppins"}
+.review-who span{font-size:.85rem;color:var(--muted)}
+.reviews-avg{font-weight:600;color:var(--navy-800)}
+.reviews-avg[hidden],.reviews-empty[hidden]{display:none}
+.reviews-empty{text-align:center;background:#fff;border:1px dashed #cdd7ee;border-radius:20px;padding:36px 24px}
+.reviews-empty b{font-family:"Poppins";font-size:1.15rem;color:var(--navy-900)}
+.reviews-empty p{color:var(--muted);margin-top:4px}
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;margin-top:4px}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:2.2rem;line-height:1;color:#3a4a7a;cursor:pointer;margin:0;transition:color .15s}
+.stars input:checked ~ label,.stars label:hover,.stars label:hover ~ label{color:var(--yellow)}
+.stars input:focus-visible + label{outline:2px solid var(--yellow);border-radius:4px}
+.form .check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;font-weight:400;margin-top:18px}
+.form .check input{width:auto;margin-top:4px}
+.form-note{font-size:.85rem;color:#aeb8d2;text-align:center;margin-top:12px}
+@media (max-width:1020px){.reviews{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:680px){.reviews{grid-template-columns:1fr}}

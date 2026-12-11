@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave a review | Aven English</title>
+<meta name="description" content="Share your experience of lessons with Aven English.">
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="38" height="38"><span>Aven English</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="book.html">Book a Lesson</a>
+      <a href="programs.html">Programs</a>
+      <a href="posts.html">Posts</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="account-btn" href="signup.html">Create account</a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main>
+<section class="light-hero">
+  <div class="container">
+    <span class="eyebrow">Student reviews</span>
+    <h1>Leave a review</h1>
+    <p>Your feedback helps other students and helps me keep improving my lessons. Thank you for taking a moment.</p>
+  </div>
+</section>
+<section class="section tight" style="padding-top:8px">
+  <div class="container" style="max-width:640px">
+    <form class="form review-form" name="review" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="thanks-review.html">
+      <input type="hidden" name="form-name" value="review">
+      <p style="display:none"><label>Leave this empty <input name="bot-field"></label></p>
+      <label>Your rating *</label>
+      <div class="stars" role="radiogroup" aria-label="Rating">
+        <input type="radio" id="r5" name="rating" value="5" required><label for="r5" title="5 stars">★</label>
+        <input type="radio" id="r4" name="rating" value="4"><label for="r4" title="4 stars">★</label>
+        <input type="radio" id="r3" name="rating" value="3"><label for="r3" title="3 stars">★</label>
+        <input type="radio" id="r2" name="rating" value="2"><label for="r2" title="2 stars">★</label>
+        <input type="radio" id="r1" name="rating" value="1"><label for="r1" title="1 star">★</label>
+      </div>
+      <label for="rv-name">First name *</label><input id="rv-name" name="name" required>
+      <label for="rv-country">Country</label><input id="rv-country" name="country">
+      <label for="rv-lesson">What did you study?</label>
+      <select id="rv-lesson" name="lesson"><option>Trial lesson</option><option>Conversation Practice</option><option>Business English</option><option>Kids English</option><option>Homework Help</option><option>IELTS Preparation</option><option>A level course</option></select>
+      <label for="rv-text">Your review *</label><textarea id="rv-text" name="review" required placeholder="What did you enjoy? How has your English improved?"></textarea>
+      <label class="check"><input type="checkbox" name="consent" value="yes" required> I agree that my first name, country and review may be shown on the Aven English website.</label>
+      <button class="btn btn-yellow" type="submit">Send review</button>
+      <p class="form-note">Reviews are checked before they appear on the site.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="46" height="46"><span>Aven<br>English</span></a>
+        <p style="margin-top:16px;max-width:340px">One-to-one online English lessons with a CELTA-qualified tutor. A clear roadmap from one level to the next.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="book.html">Book a Lesson</a></li>
+          <li><a href="programs.html">Our Programs</a></li>
+          <li><a href="posts.html">Posts</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Get in touch</h4>
+        <ul>
+          <li><a href="mailto:nozizwe@avenenglish.com">nozizwe@avenenglish.com</a></li>
+          <li><a data-link="whatsapp" href="contact.html">WhatsApp</a></li>
+          <li><a data-link="tiktok" href="contact.html">TikTok</a></li>
+          <li><a data-link="x" href="contact.html">X</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span class="year">2026</span> Aven English. All rights reserved.</span>
+      <span><a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="terms.html">Terms of Service</a></span>
+    </div>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

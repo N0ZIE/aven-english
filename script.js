@@ -283,3 +283,31 @@ if (calBox) {
     document.querySelector('.sched-tabs').hidden = true;
   }
 }
+
+// ---------- Student reviews (approved reviews live in reviews.json) ----------
+const reviewsBox = document.getElementById('reviews');
+if (reviewsBox) {
+  fetch('reviews.json', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : [])
+    .catch(() => [])
+    .then(list => {
+      if (!Array.isArray(list) || !list.length) return;
+      document.getElementById('reviews-empty').hidden = true;
+      list.forEach(rv => {
+        const n = Math.max(1, Math.min(5, Number(rv.rating) || 5));
+        const card = document.createElement('article');
+        card.className = 'review';
+        card.innerHTML = '<div class="review-stars"></div><p class="review-text"></p><div class="review-who"><b></b><span></span></div>';
+        card.querySelector('.review-stars').textContent = '★'.repeat(n) + '☆'.repeat(5 - n);
+        card.querySelector('.review-stars').setAttribute('aria-label', n + ' out of 5 stars');
+        card.querySelector('.review-text').textContent = '"' + (rv.text || '') + '"';
+        card.querySelector('.review-who b').textContent = rv.name || 'Student';
+        card.querySelector('.review-who span').textContent = [rv.country, rv.lesson].filter(Boolean).join(' · ');
+        reviewsBox.appendChild(card);
+      });
+      const avg = list.reduce((a, r) => a + (Number(r.rating) || 0), 0) / list.length;
+      const avgEl = document.querySelector('.reviews-avg');
+      avgEl.textContent = `★ ${avg.toFixed(1)} out of 5 from ${list.length} review${list.length > 1 ? 's' : ''}`;
+      avgEl.hidden = false;
+    });
+}
