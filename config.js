@@ -27,7 +27,7 @@ const AVEN_LINKS = {
   tiktok:    "https://www.tiktok.com/@aven.english",
   x:         "https://x.com/AvenEnglish",
   instagram: "https://www.instagram.com/avenenglish",
-  facebook:  "",
+  facebook:  "https://www.facebook.com/share/1D7pB4k5sF/",
   linkedin:  ""
 };
 
