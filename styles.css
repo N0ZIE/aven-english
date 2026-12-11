@@ -517,3 +517,10 @@ img{max-width:100%;display:block}
   .nav a::after{display:none}
 }
 .reviews-sec{padding-top:88px}
+
+/* Photo band behind "How it works" on the home page */
+.photo-band-sec{position:relative;color:#fff;background:linear-gradient(rgba(8,20,48,.86),rgba(13,29,69,.86)),url(images/programs-banner.jpg) center/cover no-repeat}
+.photo-band-sec .section-head h2{color:#fff}
+.photo-band-sec .step{background:rgba(255,255,255,.96)}
+.photo-band-sec + .cta-sec{padding-top:72px}
+.photo-band-sec .step h3{color:var(--ink)}
