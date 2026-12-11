@@ -270,9 +270,18 @@ if (calBox) {
     (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
     Cal("init", { origin: "https://cal.com" });
   }
+  let fallbackTimer = null;
+  function fallback(type) {
+    // If the calendar can't load (blocked or slow connection), offer a direct link
+    if (calBox.querySelector('iframe')) return;
+    calBox.innerHTML = '<div class="sched-empty"><b>Open the booking calendar</b><p>The calendar is taking a while to load here. You can open it in a new tab instead.</p><a class="btn btn-blue btn-sm" target="_blank" rel="noopener">Open booking calendar</a></div>';
+    calBox.querySelector('a').href = 'https://cal.com/' + links[type];
+  }
   function show(type) {
     tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.type === type));
     calBox.innerHTML = '';
+    clearTimeout(fallbackTimer);
+    fallbackTimer = setTimeout(() => fallback(type), 8000);
     loadCal();
     Cal("inline", { elementOrSelector: "#cal-inline", calLink: links[type], layout: "month_view" });
     Cal("ui", { styles: { branding: { brandColor: "#2f5bdc" } }, hideEventTypeDetails: false, layout: "month_view" });
