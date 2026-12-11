@@ -407,3 +407,8 @@ if (reviewsBox) {
       avgEl.hidden = false;
     });
 }
+
+// Show card logos only once Paystack card payments are connected
+if (LINKS.paystackKey && Number(LINKS.usdToZar) > 0) {
+  document.querySelectorAll('.card-icons').forEach(el => el.hidden = false);
+}

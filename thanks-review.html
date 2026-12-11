@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -70,9 +71,15 @@
       </div>
     </div>
     <div class="pay-row" aria-label="Accepted payment methods">
-      <span class="pay-lock">🔒 Secure payments</span>
-      <span class="pay-chip">PayPal</span><span class="pay-chip">Visa</span><span class="pay-chip">Mastercard</span><span class="pay-chip">American Express</span>
-      <span class="pay-note">Cards processed securely by Paystack</span>
+      <span class="pay-lock">Secure payments</span>
+      <div class="pay-icons">
+        <i class="fa-brands fa-cc-paypal" title="PayPal" aria-label="PayPal"></i>
+        <span class="card-icons" hidden>
+          <i class="fa-brands fa-cc-visa" title="Visa" aria-label="Visa"></i>
+          <i class="fa-brands fa-cc-mastercard" title="Mastercard" aria-label="Mastercard"></i>
+          <i class="fa-brands fa-cc-amex" title="American Express" aria-label="American Express"></i>
+        </span>
+      </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; <span class="year">2026</span> Aven English. All rights reserved.</span>
