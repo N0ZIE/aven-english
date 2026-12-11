@@ -167,7 +167,14 @@ function refresh() {
     const len = pOverlay.querySelector('.len-opts input:checked').value;
     pOverlay.querySelectorAll('.pack-opts label').forEach(l => {
       const i = Number(l.querySelector('input').dataset.i);
-      l.querySelector('b').textContent = `${PACKS[i][0]} (${len})`;
+      const count = i === 1 ? 5 : 10;
+      const saved = count * pData[len][0] - pData[len][i];
+      const b = l.querySelector('b');
+      b.textContent = `${count} lessons (${len}) `;
+      const tag = document.createElement('span'); tag.className = 'save-tag'; tag.textContent = i === 1 ? '5% OFF' : '10% OFF';
+      b.appendChild(tag);
+      const sub = document.createElement('small'); sub.className = 'save-amt'; sub.textContent = `You save ${money(saved)}`;
+      b.appendChild(sub);
       l.querySelector('em').textContent = money(pData[len][i]);
     });
   }

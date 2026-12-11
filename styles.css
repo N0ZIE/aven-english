@@ -422,3 +422,8 @@ img{max-width:100%;display:block}
 .picker-opts input[type=checkbox]:checked + span{border-style:solid}
 .picker-opts .pack span b::after{content:"";}
 .pack-label{margin-top:8px}
+.picker-opts .pack span{align-items:center}
+.save-tag{display:inline-block;margin-left:6px;background:var(--yellow);color:var(--navy-900);font-size:.7rem;font-weight:800;letter-spacing:.03em;padding:3px 8px;border-radius:999px;vertical-align:middle}
+.save-amt{display:block;font-size:.78rem;font-weight:600;color:#1f8a4c;margin-top:2px}
+.picker-opts span.save-tag{display:inline-block;padding:2px 8px;border:0;border-radius:999px;background:var(--yellow);margin-left:6px;transition:none}
+.picker-opts input:checked + span span.save-tag{background:var(--yellow)}
