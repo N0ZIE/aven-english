@@ -7,7 +7,7 @@
 
 const AVEN_LINKS = {
   // Your PayPal.me username only (e.g. for paypal.me/AvenEnglish write "AvenEnglish")
-  paypalMe: "",
+  paypalMe: "LyudmilaKhumalo",
 
   // Paystack: your PUBLIC key (starts with pk_live_ or pk_test_). Never paste the secret key here.
   paystackKey: "",
