@@ -495,3 +495,8 @@ img{max-width:100%;display:block}
 .legal ul{margin:0 0 16px 20px;color:#2b3555}
 .legal li{margin-bottom:6px}
 .cart-help a{color:var(--blue)}
+.pay-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:18px 0;border-top:1px solid rgba(255,255,255,.1);margin-bottom:4px}
+.pay-lock{color:#fff;font-weight:600;font-size:.9rem;margin-right:6px}
+.pay-chip{background:#fff;color:var(--navy-900);font:700 .78rem "Poppins",sans-serif;padding:5px 12px;border-radius:6px;letter-spacing:.02em}
+.pay-note{font-size:.82rem;color:#8f9bbb;margin-left:6px}
+.cart-accept{font-size:.82rem;color:var(--muted);text-align:center;margin-bottom:6px}
