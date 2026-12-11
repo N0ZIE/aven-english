@@ -412,3 +412,12 @@ if (reviewsBox) {
 if (LINKS.paystackKey && Number(LINKS.usdToZar) > 0) {
   document.querySelectorAll('.card-icons').forEach(el => el.hidden = false);
 }
+
+/* Email subject for Netlify form notifications: "New registration: Name" */
+document.querySelectorAll('input[name="subject"][data-subject]').forEach(function(sub){
+  var form = sub.form, nameInput = form && form.querySelector('[name="name"]');
+  if (!form || !nameInput) return;
+  var update = function(){ var n = nameInput.value.trim(); sub.value = sub.dataset.subject + (n ? ': ' + n : '') + ' | Aven English'; };
+  nameInput.addEventListener('input', update);
+  form.addEventListener('submit', update);
+});
