@@ -1,4 +1,11 @@
 const LINKS = (typeof AVEN_LINKS !== 'undefined') ? AVEN_LINKS : {};
+const CAL_LINKS = { trial: LINKS.calTrial, '30 min': LINKS.cal30, '45 min': LINKS.cal45, '60 min': LINKS.cal60, '30': LINKS.cal30, '45': LINKS.cal45, '60': LINKS.cal60 };
+let calLoaded = false;
+function loadCal() {
+  if (calLoaded) return; calLoaded = true;
+  (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+  Cal("init", { origin: "https://cal.com" });
+}
 
 // ---------- Mobile menu ----------
 const toggle = document.querySelector('.nav-toggle');
@@ -104,8 +111,12 @@ function lessonType(cart) {
   return m ? m[1] : '60';
 }
 function paymentDone() {
-  const type = lessonType(store.get());
-  drawer.querySelector('.cart-sched').href = 'schedule.html#' + type;
+  const cartNow = store.get();
+  const hasCourse = cartNow.some(i => /course|pack/i.test(i.option));
+  const msg = drawer.querySelector('.done-msg');
+  msg.textContent = hasCourse
+    ? 'Your lesson time is confirmed where you chose one. For your course or lesson pack, check your email: your welcome message and personal booking link arrive within 24 hours.'
+    : 'Your lesson is confirmed. Your lesson link arrives by email.';
   store.set([]); renderCart();
   drawer.querySelector('.cart-empty').style.display = 'none';
   drawer.querySelector('.cart-foot').style.display = 'block';
@@ -180,10 +191,25 @@ function refresh() {
       l.querySelector('em').textContent = money(pData[len][i]);
     });
   }
-  pOverlay.querySelector('.picker-add').textContent = `Add to cart · ${money(current().price)}`;
+  pOverlay.querySelector('.picker-add').textContent = needsTime()
+    ? `Next: choose your time · ${money(current().price)}`
+    : `Add to cart · ${money(current().price)}`;
+}
+function needsTime() {
+  if (pMode !== 'packs') return false;
+  return !pOverlay.querySelector('.pack-opts input:checked');
+}
+function showOptionsView() {
+  pOverlay.querySelector('.picker').classList.remove('wide');
+  pOverlay.querySelectorAll('.picker > :not(.picker-cal-step)').forEach(el => el.style.display = '');
+  pOverlay.querySelector('.picker-cal-step').hidden = true;
+  if (pCard && pCard.id === 'trial') closePicker();
 }
 function openPicker(card) {
   pCard = card;
+  pOverlay.querySelector('.picker').classList.remove('wide');
+  pOverlay.querySelectorAll('.picker > :not(.picker-cal-step)').forEach(el => el.style.display = '');
+  pOverlay.querySelector('.picker-cal-step').hidden = true;
   pOverlay.querySelector('.picker-sub').textContent = card.dataset.name;
   const lenBox = pOverlay.querySelector('.len-opts');
   const packBox = pOverlay.querySelector('.pack-opts');
@@ -227,16 +253,77 @@ pOverlay?.querySelector('.picker-close').addEventListener('click', closePicker);
 pOverlay?.addEventListener('click', e => { if (e.target === pOverlay) closePicker(); });
 pOverlay?.querySelector('.picker-add').addEventListener('click', () => {
   const c = current();
-  addItem({ name: pCard.dataset.name, option: c.option, price: c.price });
-  closePicker();
+  const item = { name: pCard.dataset.name, option: c.option, price: c.price };
+  if (needsTime()) {
+    const len = pOverlay.querySelector('.len-opts input:checked').value;
+    showTimeStep(len, item);
+  } else {
+    addItem(item);
+    closePicker();
+  }
 });
+pOverlay?.querySelector('.picker-back').addEventListener('click', showOptionsView);
+
+// ---------- Pick a time (Cal.com) before checkout ----------
+let pendingItem = null, calTimer = null, calHooked = false;
+function fmtTime(iso) {
+  try { return new Date(iso).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  catch (e) { return ''; }
+}
+function finishWithTime(when) {
+  if (!pendingItem) return;
+  const item = Object.assign({}, pendingItem);
+  item.option += when ? ` · ${when}` : ' · time chosen';
+  pendingItem = null;
+  clearTimeout(calTimer);
+  addItem(item);
+  closePicker();
+}
+function showTimeStep(lenKey, item) {
+  const link = CAL_LINKS[lenKey];
+  if (!link) { addItem(item); closePicker(); return; }
+  pendingItem = item;
+  const picker = pOverlay.querySelector('.picker');
+  picker.classList.add('wide');
+  picker.querySelectorAll(':scope > :not(.picker-cal-step):not(.picker-close)').forEach(el => el.style.display = 'none');
+  const step = pOverlay.querySelector('.picker-cal-step');
+  step.hidden = false;
+  const box = document.getElementById('picker-cal-inline');
+  box.innerHTML = '';
+  pOverlay.hidden = false;
+  loadCal();
+  if (!calHooked) {
+    calHooked = true;
+    const done = e => {
+      const d = (e && e.detail && e.detail.data) || {};
+      const start = d.startTime || d.date || (d.booking && d.booking.startTime);
+      finishWithTime(start ? fmtTime(start) : '');
+    };
+    Cal("on", { action: "bookingSuccessfulV2", callback: done });
+    Cal("on", { action: "bookingSuccessful", callback: done });
+  }
+  Cal("inline", { elementOrSelector: "#picker-cal-inline", calLink: link, layout: "month_view",
+    config: { notes: `${item.name} – ${item.option}`, layout: "month_view" } });
+  Cal("ui", { styles: { branding: { brandColor: "#2f5bdc" } }, hideEventTypeDetails: true, layout: "month_view" });
+  clearTimeout(calTimer);
+  calTimer = setTimeout(() => {
+    if (box.querySelector('iframe')) return;
+    box.innerHTML = '<div class="sched-empty"><b>Open the calendar to pick your time</b><p>The calendar is taking a while to load here. Open it in a new tab, book your time, then come back and continue.</p><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Open booking calendar</a><button class="btn btn-blue btn-sm" type="button">I\'ve booked my time, continue</button></div>';
+    box.querySelector('a').href = 'https://cal.com/' + link;
+    box.querySelector('button').addEventListener('click', () => finishWithTime(''));
+  }, 8000);
+}
 
 document.querySelectorAll('.book-now').forEach(btn => {
   btn.addEventListener('click', () => {
     const card = btn.closest('[data-options],[data-prices]');
     if (!card.dataset.prices) {
       const opts = card.dataset.options.split(';').map(o => o.split('|'));
-      if (opts.length === 1) { addItem({ name: card.dataset.name, option: opts[0][0], price: opts[0][1] }); return; }
+      if (opts.length === 1) {
+        const item = { name: card.dataset.name, option: opts[0][0], price: opts[0][1] };
+        if (card.id === 'trial' && pOverlay && CAL_LINKS.trial) { pCard = card; showTimeStep('trial', item); return; }
+        addItem(item); return;
+      }
     }
     if (pOverlay) openPicker(card);
   });
@@ -251,10 +338,14 @@ renderCart();
 
 // Trial button from other pages: add the trial and open the cart
 if (location.hash === '#trial-checkout') {
-  const c = store.get();
-  if (!c.some(i => i.name === 'Trial Lesson')) { c.push({ name: 'Trial Lesson', option: '30 min', price: '4.99' }); store.set(c); }
-  renderCart(); openCart();
   history.replaceState(null, '', location.pathname + '#trial');
+  const trialBtn = document.querySelector('#trial .book-now');
+  if (trialBtn && CAL_LINKS.trial) trialBtn.click();
+  else {
+    const c = store.get();
+    if (!c.some(i => i.name === 'Trial Lesson')) { c.push({ name: 'Trial Lesson', option: '30 min', price: '4.99' }); store.set(c); }
+    renderCart(); openCart();
+  }
 }
 
 // ---------- Schedule page: Cal.com calendar ----------
@@ -264,12 +355,6 @@ if (calBox) {
   const tabs = document.querySelectorAll('.sched-tabs button');
   const available = Object.keys(links).filter(k => links[k]);
   tabs.forEach(t => { if (!links[t.dataset.type]) t.hidden = true; });
-  let calReady = false;
-  function loadCal() {
-    if (calReady) return; calReady = true;
-    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
-    Cal("init", { origin: "https://cal.com" });
-  }
   let fallbackTimer = null;
   function fallback(type) {
     // If the calendar can't load (blocked or slow connection), offer a direct link

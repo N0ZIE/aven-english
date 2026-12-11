@@ -459,3 +459,12 @@ img{max-width:100%;display:block}
 @media (max-width:1020px){.reviews{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:680px){.reviews{grid-template-columns:1fr}}
 [hidden]{display:none!important}
+
+/* Pick-a-time step */
+.picker{max-height:92vh;overflow:auto}
+.picker.wide{width:min(820px,100%)}
+.picker-back{background:none;border:0;color:var(--blue);font:600 .92rem "Poppins",sans-serif;cursor:pointer;padding:0;margin-bottom:12px}
+.picker-cal-box{min-height:520px;border:1px solid #e3e9f6;border-radius:16px;overflow:hidden}
+.picker-cal-box .sched-empty{min-height:520px}
+.picker-cal-box .sched-empty .btn{margin-top:4px}
+.picker-cal-note{font-size:.85rem;color:var(--muted);text-align:center;margin-top:12px}

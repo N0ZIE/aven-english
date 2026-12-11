@@ -144,11 +144,11 @@
     <input class="cart-email" id="cart-email" type="email" placeholder="you@example.com" autocomplete="email">
     <a class="btn btn-yellow cart-checkout" href="contact.html">Pay with PayPal (USD)</a>
     <button class="btn btn-blue cart-paystack" type="button" hidden>Pay by card · <span class="zar"></span></button>
-    <p class="cart-help">Card payments through Paystack are charged in South African rand at the amount shown. After paying, you'll choose your lesson time.</p>
+    <p class="cart-help">Card payments through Paystack are charged in South African rand at the amount shown.</p>
     <div class="cart-done" hidden>
       <b>Payment received, thank you!</b>
-      <p>Now choose your lesson time. Your lesson link arrives by email.</p>
-      <a class="btn btn-ghost cart-sched" href="schedule.html">Choose your lesson time</a>
+      <p class="done-msg">Your lesson is confirmed. Your lesson link arrives by email.</p>
+      <a class="btn btn-ghost cart-sched" href="schedule.html" hidden>Choose your lesson time</a>
     </div>
   </div>
 </aside>
@@ -162,6 +162,12 @@
     <div class="picker-label pack-label">Save with a lesson pack (optional)</div>
     <div class="picker-opts pack-opts"></div>
     <button class="btn btn-blue picker-add" type="button">Add to cart</button>
+    <div class="picker-cal-step" hidden>
+      <button class="picker-back" type="button">← Back</button>
+      <h3 style="margin-bottom:12px">Pick your lesson time</h3>
+      <div class="picker-cal-box" id="picker-cal-inline"></div>
+      <p class="picker-cal-note">Your time is held for you. Pay in the next step to confirm your lesson.</p>
+    </div>
   </div>
 </div>
 <footer class="site-footer">
