@@ -418,3 +418,7 @@ img{max-width:100%;display:block}
 .posts-empty b{font-family:"Poppins";font-size:1.2rem;color:var(--navy-900)}
 .posts-empty p{color:var(--muted);margin-bottom:8px}
 .posts:not(:empty) + .posts-empty{display:none}
+.picker-opts input[type=checkbox] + span{border-style:dashed}
+.picker-opts input[type=checkbox]:checked + span{border-style:solid}
+.picker-opts .pack span b::after{content:"";}
+.pack-label{margin-top:8px}
