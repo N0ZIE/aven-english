@@ -421,3 +421,31 @@ document.querySelectorAll('input[name="subject"][data-subject]').forEach(functio
   nameInput.addEventListener('input', update);
   form.addEventListener('submit', update);
 });
+
+/* Posts: filter festivals by region */
+(function(){
+  var chips = document.querySelectorAll('.chip[data-region]');
+  if (!chips.length) return;
+  var cards = document.querySelectorAll('.post-card'), none = document.querySelector('.posts-none');
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(c){ c.classList.toggle('on', c === chip); });
+      var r = chip.dataset.region, shown = 0;
+      cards.forEach(function(card){
+        var ok = !r || card.dataset.regions.split('|').indexOf(r) > -1;
+        card.hidden = !ok; if (ok) shown++;
+      });
+      if (none) none.hidden = shown > 0;
+    });
+  });
+})();
+
+/* Contact: preselect topic from link, e.g. contact.html?interest=festival */
+(function(){
+  var sel = document.getElementById('interest'); if (!sel) return;
+  if (/[?&]interest=festival/.test(location.search)) {
+    sel.value = 'Suggest a festival';
+    var msg = document.getElementById('message');
+    if (msg && !msg.value) msg.placeholder = 'Which festival, which country, and how do you celebrate it?';
+  }
+})();
