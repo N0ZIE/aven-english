@@ -172,8 +172,7 @@
       var r = await sb.from('students').select('*').eq('id', user.id).maybeSingle();
       var st = r.data || {};
       var first = (st.full_name || '').split(/\s+/)[0] || 'there';
-      var isNew = /welcome=1/.test(location.search) || /type=signup/.test(location.hash) || (Date.now() - new Date(st.created_at || 0).getTime() < 15 * 60 * 1000);
-      $('#acc-hello').textContent = (isNew ? 'Welcome to Aven English, ' : 'Hi ') + first + '!';
+      $('#acc-hello').textContent = 'Hi ' + first + '!';
       $('#acc-email').textContent = user.email;
       var form = $('#profile-form');
       ['full_name', 'whatsapp', 'country', 'level', 'goal'].forEach(function (k) { if (st[k] != null) form.elements[k].value = st[k]; });
