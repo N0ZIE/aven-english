@@ -667,3 +667,6 @@ button.btn-ghost{background:transparent}
 @media (max-width:760px){
   .stat-grid,.acc-two,.sd-cols,.admin-form .row2{grid-template-columns:1fr}
 }
+.contact-item .icon i{font-size:1.5rem;color:var(--blue)}
+.contact-item:hover .icon{background:var(--blue)} .contact-item:hover .icon i{color:#fff}
+.contact-item .icon{transition:.2s} .contact-item .icon i{transition:.2s}
