@@ -698,3 +698,5 @@ button.btn-ghost{background:transparent}
 .cm-per{color:var(--muted);font-size:.88rem}
 .cm-trial{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
 @media (max-width:640px){.cm-cols{grid-template-columns:1fr;gap:0}.course-modal{padding:24px}.cm-foot .btn{width:100%}}
+.vocab-box{margin:24px 0 28px}
+.vocab-box > p{color:var(--muted);font-size:.92rem;margin:-4px 0 10px}
