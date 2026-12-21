@@ -332,9 +332,9 @@ const COURSE_INFO = {
     cando: ['Speak accurately with a wide range of vocabulary', 'Persuade, negotiate and debate', 'Adjust your tone for formal and informal situations', 'Give clear, well-organised talks and presentations'] },
   ielts: { intro: 'A structured 12-week plan for the IELTS exam, focused on the speaking and writing tasks where personal feedback helps most.',
     cando: ['Answer all three Speaking test parts with confidence', 'Plan and write Task 1 and Task 2 answers', 'Use exam strategies for Listening and Reading', 'Know your likely band score before test day'],
-    included: ['36 one-to-one lessons, 60 minutes each', '3 lessons a week for 12 weeks', 'Speaking and writing practice for every task type', 'Mock tests with band-score feedback', 'Personal workbook with marked homework'] }
+    included: ['36 one-to-one lessons, 60 minutes each', 'Standard pace: 3 lessons a week for 12 weeks, or Relaxed: 2 a week for 18 weeks', 'Complete your course within 6 months', 'Speaking and writing practice for every task type', 'Mock tests with band-score feedback', 'Personal workbook with marked homework'] }
 };
-const LEVEL_INCLUDED = ['36 one-to-one lessons, 60 minutes each', '3 lessons a week for 12 weeks', 'Personal shared workbook with weekly homework, marked by Nozizwe', 'Progress check in week 6', 'End-of-level speaking test and certificate in week 12', 'Your lessons and progress in your student portal'];
+const LEVEL_INCLUDED = ['36 one-to-one lessons, 60 minutes each', 'Standard pace: 3 lessons a week for 12 weeks, or Relaxed: 2 a week for 18 weeks', 'Complete your course within 6 months', 'Personal shared workbook with weekly homework, marked by Nozizwe', 'Progress check halfway through', 'End-of-level speaking test and certificate', 'Your lessons and progress in your student portal'];
 const cOverlay = document.querySelector('.course-overlay');
 let cCard = null;
 function courseItem(card) {
@@ -353,7 +353,7 @@ function openCourse(card) {
   fill('.cm-cando', info.cando);
   cOverlay.querySelector('.cm-step-end').innerHTML = card.id === 'ielts'
     ? '<b>Mock test and feedback</b> to see your likely band score before the exam.'
-    : '<b>Speaking test in week 12:</b> pass, get your certificate, and move up to the next level.';
+    : '<b>Final speaking test:</b> pass, get your certificate, and move up to the next level.';
   cOverlay.querySelector('.cm-price').textContent = money(item.price).replace('.00', '');
   cOverlay.querySelector('.cm-per').textContent = 'about ' + money(item.price / 36) + ' per lesson';
   cOverlay.querySelector('.cm-enrol').textContent = 'Enrol now · ' + money(item.price).replace('.00', '');
