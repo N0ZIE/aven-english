@@ -77,15 +77,6 @@
       }
       if (res.error) { busy(btn, false); msg(out, friendly(res.error), 'error'); return; }
 
-      // Also send the details to Netlify Forms, so Nozizwe still gets the email
-      // notification and the student gets the welcome email. Password is NOT sent.
-      try {
-        var fd = new URLSearchParams();
-        ['form-name', 'subject', 'name', 'email', 'whatsapp', 'country', 'level', 'goal'].forEach(function (k) { if (f[k]) fd.append(k, f[k].value); });
-        if (f['registering-for-child'].checked) fd.append('registering-for-child', 'yes');
-        await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: fd.toString() });
-      } catch (err) { /* not essential */ }
-
       location.href = 'welcome.html?email=' + encodeURIComponent(res.data.session ? '' : 'check');
     });
   }
@@ -208,6 +199,51 @@
       }
       search.addEventListener('input', draw);
       draw();
+      var cs = $('#c-students'); if (cs) cs.textContent = rows.length;
+
+      // Tabs
+      document.querySelectorAll('.admin-tab').forEach(function (t) {
+        t.addEventListener('click', function () {
+          document.querySelectorAll('.admin-tab').forEach(function (x) { x.classList.toggle('active', x === t); });
+          document.querySelectorAll('.admin-panel').forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab; });
+        });
+      });
+
+      // Messages
+      async function loadMessages() {
+        var m = await sb.from('contact_messages').select('id,name,email,interest,message,handled,created_at').order('created_at', { ascending: false });
+        var box = $('#message-list'), list = m.data || [];
+        var fresh = list.filter(function (x) { return !x.handled; }).length;
+        $('#c-messages').textContent = fresh ? fresh + ' new' : '';
+        if (m.error) { box.innerHTML = '<p class="auth-msg error">' + esc(friendly(m.error)) + '</p>'; return; }
+        box.innerHTML = list.map(function (x) {
+          return '<article class="admin-card' + (x.handled ? ' done' : '') + '"><header><b>' + esc(x.name) + '</b> · <a href="mailto:' + esc(x.email) + '?subject=' + encodeURIComponent('Re: your message to Aven English') + '">' + esc(x.email) + '</a><span>' + fmt(x.created_at) + '</span></header>' +
+            (x.interest ? '<p class="tag">' + esc(x.interest) + '</p>' : '') + '<p class="admin-text">' + esc(x.message) + '</p>' +
+            '<footer><label><input type="checkbox" data-done="' + x.id + '"' + (x.handled ? ' checked' : '') + '> Done</label><button type="button" class="link-btn" data-del-msg="' + x.id + '">Delete</button></footer></article>';
+        }).join('') || '<p class="admin-empty">No messages yet.</p>';
+        box.querySelectorAll('[data-done]').forEach(function (c) { c.addEventListener('change', async function () { await sb.from('contact_messages').update({ handled: c.checked }).eq('id', c.dataset.done); loadMessages(); }); });
+        box.querySelectorAll('[data-del-msg]').forEach(function (b) { b.addEventListener('click', async function () { if (!confirm('Delete this message for good?')) return; await sb.from('contact_messages').delete().eq('id', b.dataset.delMsg); loadMessages(); }); });
+      }
+
+      // Reviews
+      async function loadReviews() {
+        var m = await sb.from('reviews').select('id,rating,name,country,lesson,review,approved,created_at').order('created_at', { ascending: false });
+        var box = $('#review-list'), list = m.data || [];
+        var waiting = list.filter(function (x) { return !x.approved; }).length;
+        $('#c-reviews').textContent = waiting ? waiting + ' to check' : '';
+        if (m.error) { box.innerHTML = '<p class="auth-msg error">' + esc(friendly(m.error)) + '</p>'; return; }
+        box.innerHTML = list.map(function (x) {
+          var stars = '★'.repeat(x.rating) + '☆'.repeat(5 - x.rating);
+          return '<article class="admin-card' + (x.approved ? ' done' : '') + '"><header><b>' + esc(x.name) + '</b>' + (x.country ? ' · ' + esc(x.country) : '') + '<span>' + fmt(x.created_at) + '</span></header>' +
+            '<p class="stars-line">' + stars + (x.lesson ? ' · ' + esc(x.lesson) : '') + '</p><p class="admin-text">' + esc(x.review) + '</p>' +
+            '<footer>' + (x.approved ? '<span class="tag ok">On the website</span><button type="button" class="link-btn" data-hide="' + x.id + '">Hide</button>' : '<button type="button" class="btn btn-blue btn-sm" data-approve="' + x.id + '">Approve</button>') +
+            '<button type="button" class="link-btn" data-del-rev="' + x.id + '">Delete</button></footer></article>';
+        }).join('') || '<p class="admin-empty">No reviews yet.</p>';
+        box.querySelectorAll('[data-approve]').forEach(function (b) { b.addEventListener('click', async function () { await sb.from('reviews').update({ approved: true }).eq('id', b.dataset.approve); loadReviews(); }); });
+        box.querySelectorAll('[data-hide]').forEach(function (b) { b.addEventListener('click', async function () { await sb.from('reviews').update({ approved: false }).eq('id', b.dataset.hide); loadReviews(); }); });
+        box.querySelectorAll('[data-del-rev]').forEach(function (b) { b.addEventListener('click', async function () { if (!confirm('Delete this review for good?')) return; await sb.from('reviews').delete().eq('id', b.dataset.delRev); loadReviews(); }); });
+      }
+      loadMessages(); loadReviews();
       $('#export-csv').addEventListener('click', function () {
         var cols = ['full_name', 'email', 'whatsapp', 'country', 'level', 'goal', 'for_child', 'created_at'];
         var csv = [cols.join(',')].concat(rows.map(function (x) {

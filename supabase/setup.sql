@@ -107,3 +107,85 @@ drop trigger if exists on_auth_user_email_changed on auth.users;
 create trigger on_auth_user_email_changed
   after update of email on auth.users
   for each row execute function public.handle_student_email_change();
+
+-- =========================================================
+-- PART 2: CONTACT MESSAGES AND REVIEWS
+-- (Replaces Netlify Forms. Anyone can SEND; only the admin can READ.)
+-- =========================================================
+
+-- 8. Contact form messages
+create table if not exists public.contact_messages (
+  id          bigint generated always as identity primary key,
+  name        text not null check (char_length(name) between 1 and 120),
+  email       text not null check (char_length(email) between 3 and 200),
+  interest    text not null default '' check (char_length(interest) <= 80),
+  message     text not null check (char_length(message) between 1 and 5000),
+  handled     boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+alter table public.contact_messages enable row level security;
+
+drop policy if exists "Anyone can send a message" on public.contact_messages;
+create policy "Anyone can send a message" on public.contact_messages
+  for insert to anon, authenticated
+  with check (handled = false);
+
+drop policy if exists "Admin reads messages" on public.contact_messages;
+create policy "Admin reads messages" on public.contact_messages
+  for select to authenticated using ((select public.is_admin()));
+
+drop policy if exists "Admin updates messages" on public.contact_messages;
+create policy "Admin updates messages" on public.contact_messages
+  for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+drop policy if exists "Admin deletes messages" on public.contact_messages;
+create policy "Admin deletes messages" on public.contact_messages
+  for delete to authenticated using ((select public.is_admin()));
+
+revoke all on public.contact_messages from anon, authenticated;
+grant insert (name, email, interest, message) on public.contact_messages to anon, authenticated;
+grant select, delete on public.contact_messages to authenticated;
+grant update (handled) on public.contact_messages to authenticated;
+
+-- 9. Student reviews (shown on the site only after the admin approves them)
+create table if not exists public.reviews (
+  id          bigint generated always as identity primary key,
+  rating      int  not null check (rating between 1 and 5),
+  name        text not null check (char_length(name) between 1 and 60),
+  country     text not null default '' check (char_length(country) <= 80),
+  lesson      text not null default '' check (char_length(lesson) <= 80),
+  review      text not null check (char_length(review) between 1 and 2000),
+  consent     boolean not null check (consent = true),
+  approved    boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+alter table public.reviews enable row level security;
+
+drop policy if exists "Anyone can send a review" on public.reviews;
+create policy "Anyone can send a review" on public.reviews
+  for insert to anon, authenticated
+  with check (approved = false);
+
+drop policy if exists "Everyone sees approved reviews" on public.reviews;
+create policy "Everyone sees approved reviews" on public.reviews
+  for select to anon
+  using (approved = true);
+
+drop policy if exists "Logged-in users see approved reviews, admin sees all" on public.reviews;
+create policy "Logged-in users see approved reviews, admin sees all" on public.reviews
+  for select to authenticated
+  using (approved = true or (select public.is_admin()));
+
+drop policy if exists "Admin updates reviews" on public.reviews;
+create policy "Admin updates reviews" on public.reviews
+  for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+drop policy if exists "Admin deletes reviews" on public.reviews;
+create policy "Admin deletes reviews" on public.reviews
+  for delete to authenticated using ((select public.is_admin()));
+
+revoke all on public.reviews from anon, authenticated;
+grant insert (rating, name, country, lesson, review, consent) on public.reviews to anon, authenticated;
+grant select (id, rating, name, country, lesson, review, approved, created_at) on public.reviews to anon, authenticated;
+grant delete on public.reviews to authenticated;
+grant update (approved) on public.reviews to authenticated;

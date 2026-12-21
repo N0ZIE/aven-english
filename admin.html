@@ -36,7 +36,7 @@
 <section class="page-hero compact">
   <div class="container">
     <span class="eyebrow" style="color:var(--yellow)">Admin</span>
-    <h1>Your students</h1>
+    <h1>Admin dashboard</h1>
   </div>
 </section>
 <section class="section tight">
@@ -44,6 +44,20 @@
     <p class="auth-loading">Checking your access…</p>
     <p id="admin-denied" class="auth-msg error" hidden>This page is only for the Aven English admin. <a href="account.html">Go to my account</a></p>
     <div id="admin" hidden>
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-tab="students">Students <span class="count" id="c-students"></span></button>
+        <button type="button" class="admin-tab" data-tab="messages">Messages <span class="count" id="c-messages"></span></button>
+        <button type="button" class="admin-tab" data-tab="reviews">Reviews <span class="count" id="c-reviews"></span></button>
+      </div>
+      <div class="admin-panel" data-panel="messages" hidden>
+        <p class="admin-count">New messages from the Contact page. Tick "Done" once you've replied.</p>
+        <div id="message-list" class="admin-cards"></div>
+      </div>
+      <div class="admin-panel" data-panel="reviews" hidden>
+        <p class="admin-count">Reviews appear on your homepage only after you click "Approve".</p>
+        <div id="review-list" class="admin-cards"></div>
+      </div>
+      <div class="admin-panel" data-panel="students">
       <div class="admin-bar">
         <input id="student-search" type="search" placeholder="Search name, email, country, goal…" aria-label="Search students">
         <button id="export-csv" class="btn btn-ghost btn-sm" type="button"><i class="fa-solid fa-download"></i> Download CSV</button>
@@ -55,6 +69,7 @@
         <thead><tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Country</th><th>Level</th><th>Goal</th><th>Joined</th></tr></thead>
         <tbody id="student-rows"></tbody>
       </table></div>
+      </div>
     </div>
   </div>
 </section>

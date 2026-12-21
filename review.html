@@ -49,9 +49,7 @@
 </section>
 <section class="section tight" style="padding-top:8px">
   <div class="container" style="max-width:640px">
-    <form class="form review-form" name="review" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="thanks-review.html">
-      <input type="hidden" name="form-name" value="review">
-      <input type="hidden" name="subject" data-subject="New review" value="New review | Aven English">
+    <form class="form review-form" name="review" action="thanks-review.html" data-table="reviews" data-fields="rating,name,country,lesson,review,consent">
       <p style="display:none"><label>Leave this empty <input name="bot-field"></label></p>
       <label>Your rating *</label>
       <div class="stars" role="radiogroup" aria-label="Rating">
@@ -65,8 +63,9 @@
       <label for="rv-country">Country</label><input id="rv-country" name="country">
       <label for="rv-lesson">What did you study?</label>
       <select id="rv-lesson" name="lesson"><option>Trial lesson</option><option>Conversation Practice</option><option>Business English</option><option>Kids English</option><option>Homework Help</option><option>IELTS Preparation</option><option>A level course</option></select>
-      <label for="rv-text">Your review *</label><textarea id="rv-text" name="review" required placeholder="What did you enjoy? How has your English improved?"></textarea>
+      <label for="rv-text">Your review *</label><textarea id="rv-text" name="review" required maxlength="2000" placeholder="What did you enjoy? How has your English improved?"></textarea>
       <label class="check"><input type="checkbox" name="consent" value="yes" required> I agree that my first name, country and review may be shown on the Aven English website.</label>
+      <p class="auth-msg error form-error" role="alert" hidden></p>
       <button class="btn btn-yellow" type="submit">Send review</button>
       <p class="form-note">Reviews are checked before they appear on the site.</p>
     </form>

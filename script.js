@@ -380,12 +380,20 @@ if (calBox) {
   }
 }
 
-// ---------- Student reviews (approved reviews live in reviews.json) ----------
+// ---------- Student reviews (approved in the admin page; reviews.json is an optional extra) ----------
 const reviewsBox = document.getElementById('reviews');
 if (reviewsBox) {
-  fetch('reviews.json', { cache: 'no-store' })
-    .then(r => r.ok ? r.json() : [])
-    .catch(() => [])
+  const sbRest = (LINKS.supabaseUrl && LINKS.supabaseKey)
+    ? fetch(LINKS.supabaseUrl + '/rest/v1/reviews?select=rating,name,country,lesson,review&approved=eq.true&order=created_at.desc&limit=12',
+        { headers: { apikey: LINKS.supabaseKey } })
+        .then(r => r.ok ? r.json() : []).then(l => l.map(x => ({ rating: x.rating, name: x.name, country: x.country, lesson: x.lesson, text: x.review })))
+        .catch(() => [])
+    : Promise.resolve([]);
+  Promise.all([
+    fetch('reviews.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []),
+    sbRest
+  ])
+    .then(([a, b]) => (Array.isArray(a) ? a : []).concat(b))
     .then(list => {
       if (!Array.isArray(list) || !list.length) return;
       document.getElementById('reviews-empty').hidden = true;
@@ -470,4 +478,36 @@ document.querySelectorAll('input[name="subject"][data-subject]').forEach(functio
     a.className = 'login-link'; a.href = 'login.html'; a.textContent = 'Log in';
     actions.insertBefore(a, btn);
   }
+})();
+
+/* Contact and review forms: saved to Supabase (only the admin can read them). */
+(function(){
+  var URL_ = LINKS.supabaseUrl, KEY = LINKS.supabaseKey;
+  document.querySelectorAll('form[data-table]').forEach(function(form){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      if (form.elements['bot-field'] && form.elements['bot-field'].value) { location.href = form.getAttribute('action'); return; }
+      var btn = form.querySelector('button[type="submit"]'), out = form.querySelector('.form-error');
+      var data = {};
+      form.dataset.fields.split(',').forEach(function(k){
+        var el = form.elements[k]; if (!el) return;
+        if (el.type === 'checkbox') data[k] = el.checked;
+        else if (k === 'rating') { var c = form.querySelector('[name="rating"]:checked'); data[k] = c ? Number(c.value) : null; }
+        else data[k] = (el.value || '').trim();
+      });
+      if (!URL_ || !KEY) { if (out) { out.hidden = false; out.textContent = 'Sorry, the form is not working right now. Please email nozizwe@avenenglish.com or message us on WhatsApp.'; } return; }
+      var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…'; if (out) out.hidden = true;
+      fetch(URL_ + '/rest/v1/' + form.dataset.table, {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(data)
+      }).then(function(r){
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        location.href = form.getAttribute('action');
+      }).catch(function(){
+        btn.disabled = false; btn.textContent = label;
+        if (out) { out.hidden = false; out.textContent = 'Sorry, your message could not be sent. Please check your internet connection and try again, or email nozizwe@avenenglish.com.'; }
+      });
+    });
+  });
 })();
