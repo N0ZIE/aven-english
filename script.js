@@ -458,27 +458,32 @@ document.querySelectorAll('input[name="subject"][data-subject]').forEach(functio
   }
 })();
 
-/* Header: "Log in" link, and "My account" once a student is logged in.
+/* Header: "Log in" + "Sign up" when logged out, "My account" when logged in.
    Reads the saved login from this browser only; no extra downloads. */
-(function(){
+window.avenHeader = function(forceLoggedIn){
   var actions = document.querySelector('.header-actions');
   var btn = actions && actions.querySelector('.account-btn');
   if (!btn) return;
-  var loggedIn = false;
-  try {
+  var loggedIn = !!forceLoggedIn;
+  if (!loggedIn) try {
     var ref = ((LINKS.supabaseUrl || '').match(/https:\/\/([^.]+)\./) || [])[1];
     var raw = ref && localStorage.getItem('sb-' + ref + '-auth-token');
     if (raw) { var s = JSON.parse(raw); loggedIn = !!(s && (s.refresh_token || (s.currentSession && s.currentSession.refresh_token))); }
   } catch (e) {}
+  var link = actions.querySelector('.login-link');
   if (loggedIn) {
     btn.textContent = 'My account'; btn.href = 'account.html';
+    if (link) link.remove();
   } else {
-    btn.textContent = 'Register'; btn.href = 'signup.html';
-    var a = document.createElement('a');
-    a.className = 'login-link'; a.href = 'login.html'; a.textContent = 'Log in';
-    actions.insertBefore(a, btn);
+    btn.textContent = 'Sign up'; btn.href = 'signup.html';
+    if (!link) {
+      link = document.createElement('a');
+      link.className = 'login-link'; link.href = 'login.html'; link.textContent = 'Log in';
+      actions.insertBefore(link, btn);
+    }
   }
-})();
+};
+window.avenHeader();
 
 /* Contact and review forms: saved to Supabase (only the admin can read them). */
 (function(){

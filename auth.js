@@ -45,7 +45,10 @@
     });
   });
 
-  if (sb) window.__avenAuth = true;
+  if (sb) {
+    window.__avenAuth = true;
+    sb.auth.onAuthStateChange(function (ev, session) { if (window.avenHeader) window.avenHeader(!!session); });
+  }
   if (!sb) {
     msg($('.auth-msg'), 'Student accounts are not available right now. Please contact us on WhatsApp or email.', 'error');
     return;
@@ -77,7 +80,13 @@
       }
       if (res.error) { busy(btn, false); msg(out, friendly(res.error), 'error'); return; }
 
-      location.href = 'welcome.html?email=' + encodeURIComponent(res.data.session ? '' : 'check');
+      if (res.data.session) { location.href = 'account.html?welcome=1'; return; }
+      // Email confirmation is on: show a clear next step right here.
+      signup.hidden = true;
+      var done = document.getElementById('signup-done');
+      done.querySelector('.done-email').textContent = email;
+      done.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
@@ -142,7 +151,9 @@
       var user = s.data.session.user;
       var r = await sb.from('students').select('*').eq('id', user.id).maybeSingle();
       var st = r.data || {};
-      $('#acc-hello').textContent = 'Hi ' + ((st.full_name || '').split(/\s+/)[0] || 'there') + '!';
+      var first = (st.full_name || '').split(/\s+/)[0] || 'there';
+      var isNew = /welcome=1/.test(location.search) || /type=signup/.test(location.hash) || (Date.now() - new Date(st.created_at || 0).getTime() < 15 * 60 * 1000);
+      $('#acc-hello').textContent = (isNew ? 'Welcome to Aven English, ' : 'Hi ') + first + '!';
       $('#acc-email').textContent = user.email;
       var form = $('#profile-form');
       ['full_name', 'whatsapp', 'country', 'level', 'goal'].forEach(function (k) { if (st[k] != null) form.elements[k].value = st[k]; });

@@ -624,3 +624,7 @@ button.btn-ghost{background:transparent}
 .tag.ok{background:#e3f6ea;color:#14532d}
 .link-btn{background:none;border:0;color:#a12b2b;font:inherit;cursor:pointer;text-decoration:underline;padding:0}
 .admin-empty{color:var(--muted);padding:20px 0}
+.signup-done{text-align:center}
+.signup-done .done-icon{font-size:3rem;color:var(--yellow);margin-bottom:10px}
+.signup-done p{color:#dbe3f5;margin:10px 0}
+.signup-done b{color:#fff}
