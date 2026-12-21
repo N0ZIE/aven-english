@@ -449,3 +449,25 @@ document.querySelectorAll('input[name="subject"][data-subject]').forEach(functio
     if (msg && !msg.value) msg.placeholder = 'Which festival, which country, and how do you celebrate it?';
   }
 })();
+
+/* Header: "Log in" link, and "My account" once a student is logged in.
+   Reads the saved login from this browser only; no extra downloads. */
+(function(){
+  var actions = document.querySelector('.header-actions');
+  var btn = actions && actions.querySelector('.account-btn');
+  if (!btn) return;
+  var loggedIn = false;
+  try {
+    var ref = ((LINKS.supabaseUrl || '').match(/https:\/\/([^.]+)\./) || [])[1];
+    var raw = ref && localStorage.getItem('sb-' + ref + '-auth-token');
+    if (raw) { var s = JSON.parse(raw); loggedIn = !!(s && (s.refresh_token || (s.currentSession && s.currentSession.refresh_token))); }
+  } catch (e) {}
+  if (loggedIn) {
+    btn.textContent = 'My account'; btn.href = 'account.html';
+  } else {
+    btn.textContent = 'Register'; btn.href = 'signup.html';
+    var a = document.createElement('a');
+    a.className = 'login-link'; a.href = 'login.html'; a.textContent = 'Log in';
+    actions.insertBefore(a, btn);
+  }
+})();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Register | Aven English</title>
+<title>Create your account | Aven English</title>
 <meta name="description" content="Register as an Aven English student.">
 <link rel="canonical" href="https://avenenglish.com/signup.html">
 <meta property="og:type" content="website">
@@ -43,28 +43,31 @@
 <section class="page-hero compact">
   <div class="container">
     <span class="eyebrow" style="color:var(--yellow)">Join Aven English</span>
-    <h1>Register as a student</h1>
-    <p>Tell me a little about yourself and your goals. I'll get in touch with a personal learning plan, and then you can book your lessons.</p>
+    <h1>Create your student account</h1>
+    <p>Tell me a little about yourself and your goals. Your account keeps your details in one safe place, and soon you'll see your lessons and progress there too.</p>
   </div>
 </section>
 <section class="section tight">
   <div class="container" style="max-width:640px">
-    <form class="form" name="signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="welcome.html">
+    <form class="form" id="signup-form" name="signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="welcome.html" onsubmit="if(!window.__avenAuth){event.preventDefault();}">
       <input type="hidden" name="form-name" value="signup">
       <input type="hidden" name="subject" data-subject="New registration" value="New registration | Aven English">
       <p style="display:none"><label>Leave this empty <input name="bot-field"></label></p>
       <h2>Your details</h2>
-      <label for="s-name">Full name *</label><input id="s-name" name="name" required>
-      <label for="s-email">Email *</label><input id="s-email" name="email" type="email" required>
-      <label for="s-wa">WhatsApp number (optional)</label><input id="s-wa" name="whatsapp" type="tel" placeholder="+27 ...">
-      <label for="s-country">Country</label><input id="s-country" name="country">
+      <label for="s-name">Full name *</label><input id="s-name" name="name" required autocomplete="name">
+      <label for="s-email">Email *</label><input id="s-email" name="email" type="email" required autocomplete="email">
+      <label for="s-pw">Create a password * <span class="hint">(at least 8 characters)</span></label><div class="pw-wrap"><input id="s-pw" type="password" minlength="8" required autocomplete="new-password"><button type="button" class="pw-toggle" data-toggle-pw="s-pw">Show</button></div>
+      <label for="s-wa">WhatsApp number (optional)</label><input id="s-wa" name="whatsapp" type="tel" placeholder="+27 ..." autocomplete="tel">
+      <label for="s-country">Country</label><input id="s-country" name="country" autocomplete="country-name">
       <label for="s-level">Your English level (if you know it)</label>
       <select id="s-level" name="level"><option>Not sure</option><option>A1 – Beginner</option><option>A2 – Elementary</option><option>B1 – Intermediate</option><option>B2 – Upper intermediate</option></select>
       <label for="s-goal">What is your main goal?</label>
       <select id="s-goal" name="goal"><option>Everyday conversation</option><option>English for work</option><option>IELTS exam</option><option>English for my child</option><option>School homework help</option></select>
       <label for="s-parent" style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="s-parent" name="registering-for-child" type="checkbox" value="yes" style="width:auto;margin:0"> I'm a parent registering for my child</label>
-      <p style="font-size:.88rem;color:var(--muted);margin:6px 0 4px">By registering, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
-      <button class="btn btn-yellow" type="submit">Register</button>
+      <p style="font-size:.88rem;color:#aeb8d2;margin:6px 0 4px">By registering, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      <p class="auth-msg" role="alert" hidden></p>
+      <button class="btn btn-yellow" type="submit">Create my account</button>
+      <p class="form-note">Already have an account? <a href="login.html">Log in</a></p>
     </form>
   </div>
 </section>
@@ -117,7 +120,9 @@
   </div>
 </footer>
 <a class="wa-float" data-link="whatsapp" href="contact.html" aria-label="Chat with us on WhatsApp"><i class="fa-brands fa-whatsapp"></i><span>Chat with us</span></a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="script.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>

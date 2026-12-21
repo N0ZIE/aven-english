@@ -6,6 +6,11 @@
    ========================================================= */
 
 const AVEN_LINKS = {
+  // Supabase (student accounts). These two values are PUBLIC and safe here.
+  // NEVER paste the secret / service_role key or the database password into this file.
+  supabaseUrl: "https://abwqbilpdewplzbyursd.supabase.co",
+  supabaseKey: "sb_publishable_7H1gu3oxfJf3kV7BBj8JGg_B7XyK3YY",
+
   // Your PayPal.me username only (e.g. for paypal.me/AvenEnglish write "AvenEnglish")
   paypalMe: "LyudmilaKhumalo",
 
