@@ -249,3 +249,11 @@ create policy "Admin manages lessons" on public.lessons
 
 revoke all on public.packages, public.lessons from anon, authenticated;
 grant select, insert, update, delete on public.packages, public.lessons to authenticated;
+
+-- =========================================================
+-- PART 4: SECURITY TIDY-UP (from the December 2026 check)
+-- Trigger functions run with extra rights, so nobody should be
+-- able to call them directly through the website's API.
+-- =========================================================
+revoke all on function public.handle_new_student() from public, anon, authenticated;
+revoke all on function public.handle_student_email_change() from public, anon, authenticated;

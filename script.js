@@ -26,7 +26,7 @@ document.querySelectorAll('[data-link]').forEach(el => {
   } else if (el.hasAttribute('data-hide-empty')) {
     (el.closest('li') || el).hidden = true;
   } else {
-    el.href = 'contact.html';
+    el.href = 'contact';
   }
 });
 
@@ -82,7 +82,7 @@ function renderCart() {
     pay.href = `https://www.paypal.me/${LINKS.paypalMe}/${total.toFixed(2)}USD`;
     pay.target = '_blank'; pay.rel = 'noopener';
   } else {
-    pay.href = 'contact.html';
+    pay.href = 'contact';
   }
   const ps = drawer.querySelector('.cart-paystack');
   const rate = Number(LINKS.usdToZar);
@@ -527,13 +527,13 @@ window.avenHeader = function(forceLoggedIn){
   } catch (e) {}
   var link = actions.querySelector('.login-link');
   if (loggedIn) {
-    btn.textContent = 'My account'; btn.href = 'account.html';
+    btn.textContent = 'My account'; btn.href = 'account';
     if (link) link.remove();
   } else {
-    btn.textContent = 'Sign up'; btn.href = 'signup.html';
+    btn.textContent = 'Sign up'; btn.href = 'signup';
     if (!link) {
       link = document.createElement('a');
-      link.className = 'login-link'; link.href = 'login.html'; link.textContent = 'Log in';
+      link.className = 'login-link'; link.href = 'login'; link.textContent = 'Log in';
       actions.insertBefore(link, btn);
     }
   }

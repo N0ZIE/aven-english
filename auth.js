@@ -29,6 +29,7 @@
     if (/invalid login credentials/i.test(m)) return 'The email or password is not correct. Please try again.';
     if (/email not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox (and spam folder) for the link we sent you.';
     if (/password should be|at least 8|weak password/i.test(m)) return 'Please choose a stronger password: at least 8 characters.';
+    if (/not authorized|error sending|sending (confirmation|recovery)|email rate limit|over_email_send_rate_limit/i.test(m)) return 'We could not send the email just now. Please message us on WhatsApp or email nozizwe@avenenglish.com and we will sort out your account straight away.';
     if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
     if (/failed to fetch|network/i.test(m)) return 'We could not connect. Please check your internet connection and try again.';
     return m || 'Something went wrong. Please try again.';
@@ -91,7 +92,7 @@
       var email = f.email.value.trim();
       var res = await sb.auth.signUp({
         email: email, password: pwEl.value,
-        options: { data: data, emailRedirectTo: SITE + '/account.html' }
+        options: { data: data, emailRedirectTo: SITE + '/account' }
       });
       // Supabase hides "email already used" on purpose: it returns a user with no identities.
       if (!res.error && res.data && res.data.user && res.data.user.identities && res.data.user.identities.length === 0) {
@@ -99,7 +100,7 @@
       }
       if (res.error) { busy(btn, false); msg(out, friendly(res.error), 'error'); return; }
 
-      if (res.data.session) { location.href = 'account.html?welcome=1'; return; }
+      if (res.data.session) { location.href = 'account?welcome=1'; return; }
       // Email confirmation is on: show a clear next step right here.
       signup.hidden = true;
       var done = document.getElementById('signup-done');
@@ -112,7 +113,7 @@
   /* ---------- Log in ---------- */
   var login = $('#login-form');
   if (login) {
-    sb.auth.getSession().then(function (r) { if (r.data.session) location.replace('account.html'); });
+    sb.auth.getSession().then(function (r) { if (r.data.session) location.replace('account'); });
     login.addEventListener('submit', async function (e) {
       e.preventDefault();
       var out = $('.auth-msg', login), btn = $('button[type="submit"]', login);
@@ -120,14 +121,14 @@
       var r = await sb.auth.signInWithPassword({ email: login.elements.email.value.trim(), password: login.elements.password.value });
       if (r.error) { busy(btn, false); msg(out, friendly(r.error), 'error'); return; }
       var next = new URLSearchParams(location.search).get('next');
-      location.href = (next === 'admin') ? 'admin.html' : 'account.html';
+      location.href = (next === 'admin') ? 'admin' : 'account';
     });
     var forgot = $('#forgot-link');
     if (forgot) forgot.addEventListener('click', async function (e) {
       e.preventDefault();
       var out = $('.auth-msg', login), email = login.elements.email.value.trim();
       if (!email) { msg(out, 'Type your email address above first, then click "Forgot password?" again.', 'error'); login.elements.email.focus(); return; }
-      var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE + '/reset.html' });
+      var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE + '/reset' });
       if (r.error) { msg(out, friendly(r.error), 'error'); return; }
       msg(out, 'If there is an account for ' + email + ', we have sent a link to reset your password. Please check your inbox and spam folder.', 'ok');
     });
@@ -148,7 +149,7 @@
       var r = await sb.auth.updateUser({ password: pw });
       if (r.error) { busy(btn, false); msg(out, friendly(r.error), 'error'); return; }
       msg(out, 'Your new password is saved. Taking you to your account…', 'ok');
-      setTimeout(function () { location.href = 'account.html'; }, 1500);
+      setTimeout(function () { location.href = 'account'; }, 1500);
     });
   }
 
@@ -157,7 +158,7 @@
     b.addEventListener('click', async function (e) {
       e.preventDefault();
       await sb.auth.signOut();
-      location.href = 'index.html';
+      location.href = '/';
     });
   });
 
@@ -166,7 +167,7 @@
   if (account) {
     (async function () {
       var s = await sb.auth.getSession();
-      if (!s.data.session) { location.replace('login.html'); return; }
+      if (!s.data.session) { location.replace('login'); return; }
       var user = s.data.session.user;
       if (window.avenHeader) window.avenHeader(true);
       var r = await sb.from('students').select('*').eq('id', user.id).maybeSingle();
@@ -204,7 +205,7 @@
       var up = ls.filter(function (l) { return l.status === 'upcoming'; });
       $('#my-upcoming').innerHTML = up.map(function (l) {
         return '<div class="lesson-item"><b>' + esc(when(l.starts_at)) + '</b><span>' + l.minutes + ' min' + (l.topic ? ' · ' + esc(l.topic) : '') + '</span></div>';
-      }).join('') || '<p class="muted">No lessons booked yet. <a href="book.html">Book a lesson</a></p>';
+      }).join('') || '<p class="muted">No lessons booked yet. <a href="book">Book a lesson</a></p>';
       var cov = ls.filter(function (l) { return l.status === 'completed'; }).reverse();
       $('#my-covered').innerHTML = cov.map(function (l) {
         return '<div class="lesson-item"><b>' + esc(l.topic || 'Lesson') + '</b><span>' + esc(new Date(l.starts_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })) + ' · ' + l.minutes + ' min</span>' +
@@ -228,7 +229,7 @@
   if (admin) {
     (async function () {
       var s = await sb.auth.getSession();
-      if (!s.data.session) { location.replace('login.html?next=admin'); return; }
+      if (!s.data.session) { location.replace('login?next=admin'); return; }
       if (window.avenHeader) window.avenHeader(true);
       var ok = await sb.rpc('is_admin');
       $('.auth-loading').hidden = true;

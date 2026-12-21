@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin
+Disallow: /account
+Disallow: /reset
+Disallow: /welcome
+Disallow: /thank-you
+Disallow: /thanks-review
+Disallow: /schedule
+
+Sitemap: https://avenenglish.com/sitemap.xml
