@@ -189,3 +189,63 @@ grant insert (rating, name, country, lesson, review, consent) on public.reviews 
 grant select (id, rating, name, country, lesson, review, approved, created_at) on public.reviews to anon, authenticated;
 grant delete on public.reviews to authenticated;
 grant update (approved) on public.reviews to authenticated;
+
+-- =========================================================
+-- PART 3: LESSON PACKAGES AND LESSONS
+-- The admin records packages and lessons; each student can
+-- only SEE their own. Students cannot change anything here.
+-- =========================================================
+
+-- 10. Packages a student has bought (e.g. "10 x 60-min Business English")
+create table if not exists public.packages (
+  id            bigint generated always as identity primary key,
+  student_id    uuid not null references public.students(id) on delete cascade,
+  title         text not null check (char_length(title) between 1 and 120),
+  lessons_total int  not null check (lessons_total between 1 and 500),
+  purchased_on  date not null default current_date,
+  note          text not null default '' check (char_length(note) <= 500),
+  created_at    timestamptz not null default now()
+);
+create index if not exists packages_student_idx on public.packages(student_id);
+
+-- 11. Individual lessons
+--  status: upcoming | completed | cancelled | no_show
+--  "completed" and "no_show" use up a lesson from the package; "cancelled" does not.
+create table if not exists public.lessons (
+  id          bigint generated always as identity primary key,
+  student_id  uuid not null references public.students(id) on delete cascade,
+  package_id  bigint references public.packages(id) on delete set null,
+  starts_at   timestamptz not null,
+  minutes     int not null default 60 check (minutes between 10 and 240),
+  status      text not null default 'upcoming' check (status in ('upcoming','completed','cancelled','no_show')),
+  topic       text not null default '' check (char_length(topic) <= 200),
+  note        text not null default '' check (char_length(note) <= 2000),
+  created_at  timestamptz not null default now()
+);
+create index if not exists lessons_student_idx on public.lessons(student_id, starts_at);
+
+alter table public.packages enable row level security;
+alter table public.lessons  enable row level security;
+
+drop policy if exists "Students see own packages" on public.packages;
+create policy "Students see own packages" on public.packages
+  for select to authenticated
+  using (student_id = (select auth.uid()) or (select public.is_admin()));
+
+drop policy if exists "Admin manages packages" on public.packages;
+create policy "Admin manages packages" on public.packages
+  for all to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
+
+drop policy if exists "Students see own lessons" on public.lessons;
+create policy "Students see own lessons" on public.lessons
+  for select to authenticated
+  using (student_id = (select auth.uid()) or (select public.is_admin()));
+
+drop policy if exists "Admin manages lessons" on public.lessons;
+create policy "Admin manages lessons" on public.lessons
+  for all to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
+
+revoke all on public.packages, public.lessons from anon, authenticated;
+grant select, insert, update, delete on public.packages, public.lessons to authenticated;

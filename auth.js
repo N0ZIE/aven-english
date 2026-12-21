@@ -35,6 +35,25 @@
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+
+  /* ---------- Lesson helpers (portal + admin) ---------- */
+  var STATUS = { upcoming: 'Upcoming', completed: 'Completed', cancelled: 'Cancelled', no_show: 'No-show' };
+  function when(iso) {
+    return new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function lessonSummary(pkgs, lessons) {
+    var total = pkgs.reduce(function (n, p) { return n + (p.lessons_total || 0); }, 0);
+    var done = lessons.filter(function (l) { return l.status === 'completed'; }).length;
+    var used = lessons.filter(function (l) { return l.package_id && (l.status === 'completed' || l.status === 'no_show'); }).length;
+    var upcoming = lessons.filter(function (l) { return l.status === 'upcoming'; }).length;
+    return { total: total, done: done, used: used, left: Math.max(0, total - used), upcoming: upcoming };
+  }
+  function statsHtml(s, hasPkgs) {
+    return '<div class="stat"><b>' + s.done + '</b><span>Lessons completed</span></div>' +
+      '<div class="stat"><b>' + s.upcoming + '</b><span>Upcoming lessons</span></div>' +
+      '<div class="stat accent"><b>' + (hasPkgs ? s.left : '–') + '</b><span>' + (hasPkgs ? 'Lessons left in package' + (s.total ? ' (of ' + s.total + ')' : '') : 'No package yet') + '</span></div>';
+  }
+
   // Show/hide password buttons
   document.querySelectorAll('[data-toggle-pw]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -149,6 +168,7 @@
       var s = await sb.auth.getSession();
       if (!s.data.session) { location.replace('login.html'); return; }
       var user = s.data.session.user;
+      if (window.avenHeader) window.avenHeader(true);
       var r = await sb.from('students').select('*').eq('id', user.id).maybeSingle();
       var st = r.data || {};
       var first = (st.full_name || '').split(/\s+/)[0] || 'there';
@@ -176,6 +196,29 @@
         else { msg(out, 'Your details are saved.', 'ok'); $('#acc-hello').textContent = 'Hi ' + (form.elements.full_name.value.trim().split(/\s+/)[0] || 'there') + '!'; }
       });
 
+      // My lessons
+      var P = await sb.from('packages').select('id,title,lessons_total,purchased_on').eq('student_id', user.id).order('purchased_on', { ascending: false });
+      var L = await sb.from('lessons').select('id,package_id,starts_at,minutes,status,topic,note').eq('student_id', user.id).order('starts_at', { ascending: true });
+      var pk = P.data || [], ls = L.data || [];
+      var sum = lessonSummary(pk, ls);
+      $('#my-stats').innerHTML = statsHtml(sum, pk.length > 0);
+      var up = ls.filter(function (l) { return l.status === 'upcoming'; });
+      $('#my-upcoming').innerHTML = up.map(function (l) {
+        return '<div class="lesson-item"><b>' + esc(when(l.starts_at)) + '</b><span>' + l.minutes + ' min' + (l.topic ? ' · ' + esc(l.topic) : '') + '</span></div>';
+      }).join('') || '<p class="muted">No lessons booked yet. <a href="book.html">Book a lesson</a></p>';
+      var cov = ls.filter(function (l) { return l.status === 'completed'; }).reverse();
+      $('#my-covered').innerHTML = cov.map(function (l) {
+        return '<div class="lesson-item"><b>' + esc(l.topic || 'Lesson') + '</b><span>' + esc(new Date(l.starts_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })) + ' · ' + l.minutes + ' min</span>' +
+          (l.note ? '<p class="lesson-note">' + esc(l.note) + '</p>' : '') + '</div>';
+      }).join('') || '<p class="muted">Your completed lessons and what you covered will appear here.</p>';
+      if (pk.length) {
+        $('#my-packages-box').hidden = false;
+        $('#my-packages').innerHTML = pk.map(function (p) {
+          var usedP = ls.filter(function (l) { return l.package_id === p.id && (l.status === 'completed' || l.status === 'no_show'); }).length;
+          return '<div class="lesson-item"><b>' + esc(p.title) + '</b><span>' + Math.max(0, p.lessons_total - usedP) + ' of ' + p.lessons_total + ' lessons left · bought ' + esc(new Date(p.purchased_on).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })) + '</span></div>';
+        }).join('');
+      }
+
       var isAdmin = await sb.rpc('is_admin');
       if (isAdmin.data === true) { var a = $('#admin-link'); if (a) a.hidden = false; }
     })();
@@ -187,6 +230,7 @@
     (async function () {
       var s = await sb.auth.getSession();
       if (!s.data.session) { location.replace('login.html?next=admin'); return; }
+      if (window.avenHeader) window.avenHeader(true);
       var ok = await sb.rpc('is_admin');
       $('.auth-loading').hidden = true;
       if (ok.data !== true) { $('#admin-denied').hidden = false; return; }
@@ -202,7 +246,7 @@
         count.textContent = list.length + (list.length === 1 ? ' student' : ' students') + (q ? ' found' : ' registered');
         tbody.innerHTML = list.map(function (x) {
           var wa = x.whatsapp ? '<a href="https://wa.me/' + esc(x.whatsapp.replace(/\D/g, '')) + '" target="_blank" rel="noopener">' + esc(x.whatsapp) + '</a>' : '–';
-          return '<tr><td data-l="Name"><b>' + esc(x.full_name || '–') + '</b>' + (x.for_child ? ' <span class="tag">Parent</span>' : '') + '</td>' +
+          return '<tr><td data-l="Name"><button type="button" class="name-btn" data-open="' + x.id + '">' + esc(x.full_name || x.email) + '</button>' + (x.for_child ? ' <span class="tag">Parent</span>' : '') + '</td>' +
             '<td data-l="Email"><a href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a></td>' +
             '<td data-l="WhatsApp">' + wa + '</td><td data-l="Country">' + esc(x.country || '–') + '</td>' +
             '<td data-l="Level">' + esc(x.level) + '</td><td data-l="Goal">' + esc(x.goal) + '</td><td data-l="Joined">' + fmt(x.created_at) + '</td></tr>';
@@ -210,6 +254,113 @@
       }
       search.addEventListener('input', draw);
       draw();
+      tbody.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-open]'); if (!b) return;
+        openStudent(rows.find(function (x) { return x.id === b.dataset.open; }));
+      });
+
+      // ----- One student: packages and lessons -----
+      var current = null, pkgs = [], lessons = [];
+      function showPanel(name) { document.querySelectorAll('.admin-panel').forEach(function (p) { p.hidden = p.dataset.panel !== name; }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      $('#back-to-students').addEventListener('click', function () { showPanel('students'); document.querySelectorAll('.admin-tab').forEach(function (x) { x.classList.toggle('active', x.dataset.tab === 'students'); }); });
+      var lf = $('#lesson-form'), pf = $('#package-form');
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function toLocalInput(iso) { var d = new Date(iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+      function resetLessonForm() {
+        lf.reset(); lf.elements.id.value = ''; lf.elements.minutes.value = '60';
+        $('#lesson-form-title').textContent = 'Add a lesson'; $('#lesson-cancel').hidden = true;
+        var open = pkgs.filter(function (p) { return true; });
+        if (open.length) lf.elements.package_id.value = String(open[0].id);
+      }
+      async function openStudent(st) {
+        if (!st) return;
+        current = st;
+        $('#sd-name').textContent = st.full_name || st.email;
+        $('#sd-meta').innerHTML = '<a href="mailto:' + esc(st.email) + '">' + esc(st.email) + '</a>' + (st.whatsapp ? ' · <a href="https://wa.me/' + esc(st.whatsapp.replace(/\D/g, '')) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + ' · ' + esc(st.level) + ' · ' + esc(st.goal);
+        pf.elements.purchased_on.value = new Date().toISOString().slice(0, 10);
+        showPanel('student');
+        await loadStudent();
+        resetLessonForm();
+      }
+      async function loadStudent() {
+        var P = await sb.from('packages').select('*').eq('student_id', current.id).order('purchased_on', { ascending: false });
+        var L = await sb.from('lessons').select('*').eq('student_id', current.id).order('starts_at', { ascending: false });
+        pkgs = P.data || []; lessons = L.data || [];
+        $('#sd-stats').innerHTML = statsHtml(lessonSummary(pkgs, lessons), pkgs.length > 0);
+        var sel = lf.elements.package_id, keep = sel.value;
+        sel.innerHTML = '<option value="">No package (single lesson)</option>' + pkgs.map(function (p) { return '<option value="' + p.id + '">' + esc(p.title) + '</option>'; }).join('');
+        sel.value = keep && sel.querySelector('option[value="' + keep + '"]') ? keep : (pkgs[0] ? String(pkgs[0].id) : '');
+        $('#sd-packages').innerHTML = pkgs.map(function (p) {
+          var usedP = lessons.filter(function (l) { return l.package_id === p.id && (l.status === 'completed' || l.status === 'no_show'); }).length;
+          return '<div class="pkg"><div><b>' + esc(p.title) + '</b><span>' + Math.max(0, p.lessons_total - usedP) + ' of ' + p.lessons_total + ' left · ' + esc(p.purchased_on) + (p.note ? ' · ' + esc(p.note) : '') + '</span></div><button type="button" class="link-btn" data-del-pkg="' + p.id + '">Delete</button></div>';
+        }).join('');
+        $('#sd-lessons').innerHTML = lessons.map(function (l) {
+          var opts = Object.keys(STATUS).map(function (k) { return '<option value="' + k + '"' + (k === l.status ? ' selected' : '') + '>' + STATUS[k] + '</option>'; }).join('');
+          return '<tr class="st-' + l.status + '"><td data-l="Date">' + esc(when(l.starts_at)) + '</td><td data-l="Length">' + l.minutes + ' min</td>' +
+            '<td data-l="Status"><select data-status="' + l.id + '">' + opts + '</select></td>' +
+            '<td data-l="Covered">' + esc(l.topic || '–') + (l.note ? '<br><small>' + esc(l.note) + '</small>' : '') + '</td>' +
+            '<td><button type="button" class="link-btn plain" data-edit="' + l.id + '">Edit</button> <button type="button" class="link-btn" data-del-lesson="' + l.id + '">Delete</button></td></tr>';
+        }).join('') || '<tr><td colspan="5" class="empty">No lessons yet. Add the first one above.</td></tr>';
+      }
+      $('#sd-lessons').addEventListener('change', async function (e) {
+        var s = e.target.closest('[data-status]'); if (!s) return;
+        var r = await sb.from('lessons').update({ status: s.value }).eq('id', s.dataset.status);
+        if (r.error) alert(friendly(r.error));
+        loadStudent();
+      });
+      $('#sd-lessons').addEventListener('click', async function (e) {
+        var ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del-lesson]');
+        if (ed) {
+          var l = lessons.find(function (x) { return String(x.id) === ed.dataset.edit; });
+          lf.elements.id.value = l.id; lf.elements.starts_at.value = toLocalInput(l.starts_at);
+          lf.elements.minutes.value = String(l.minutes); lf.elements.status.value = l.status;
+          lf.elements.package_id.value = l.package_id ? String(l.package_id) : '';
+          lf.elements.topic.value = l.topic; lf.elements.note.value = l.note;
+          $('#lesson-form-title').textContent = 'Edit lesson'; $('#lesson-cancel').hidden = false;
+          lf.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (del) {
+          if (!confirm('Delete this lesson for good?')) return;
+          await sb.from('lessons').delete().eq('id', del.dataset.delLesson); loadStudent();
+        }
+      });
+      $('#lesson-cancel').addEventListener('click', resetLessonForm);
+      lf.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var out = $('.auth-msg', lf), btn = $('button[type="submit"]', lf);
+        var row = {
+          student_id: current.id, starts_at: new Date(lf.elements.starts_at.value).toISOString(),
+          minutes: Number(lf.elements.minutes.value), status: lf.elements.status.value,
+          package_id: lf.elements.package_id.value ? Number(lf.elements.package_id.value) : null,
+          topic: lf.elements.topic.value.trim(), note: lf.elements.note.value.trim()
+        };
+        busy(btn, true, 'Saving…');
+        var id = lf.elements.id.value;
+        var r = id ? await sb.from('lessons').update(row).eq('id', id) : await sb.from('lessons').insert(row);
+        busy(btn, false);
+        if (r.error) { msg(out, friendly(r.error), 'error'); return; }
+        msg(out, 'Lesson saved.', 'ok'); setTimeout(function () { msg(out, ''); }, 2500);
+        resetLessonForm(); loadStudent();
+      });
+      pf.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var out = $('.auth-msg', pf), btn = $('button[type="submit"]', pf);
+        busy(btn, true, 'Adding…');
+        var r = await sb.from('packages').insert({
+          student_id: current.id, title: pf.elements.title.value.trim(), lessons_total: Number(pf.elements.lessons_total.value),
+          purchased_on: pf.elements.purchased_on.value, note: pf.elements.note.value.trim()
+        });
+        busy(btn, false);
+        if (r.error) { msg(out, friendly(r.error), 'error'); return; }
+        pf.elements.title.value = ''; pf.elements.note.value = '';
+        msg(out, 'Package added.', 'ok'); setTimeout(function () { msg(out, ''); }, 2500);
+        await loadStudent(); resetLessonForm();
+      });
+      $('#sd-packages').addEventListener('click', async function (e) {
+        var b = e.target.closest('[data-del-pkg]'); if (!b) return;
+        if (!confirm('Delete this package? Its lessons stay, but no longer count against it.')) return;
+        await sb.from('packages').delete().eq('id', b.dataset.delPkg); loadStudent();
+      });
       var cs = $('#c-students'); if (cs) cs.textContent = rows.length;
 
       // Tabs

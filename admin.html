@@ -57,6 +57,46 @@
         <p class="admin-count">Reviews appear on your homepage only after you click "Approve".</p>
         <div id="review-list" class="admin-cards"></div>
       </div>
+      <div class="admin-panel" data-panel="student" hidden>
+        <button type="button" class="link-back" id="back-to-students"><i class="fa-solid fa-arrow-left"></i> All students</button>
+        <div class="student-head"><h2 id="sd-name"></h2><p id="sd-meta"></p></div>
+        <div class="stat-grid" id="sd-stats"></div>
+        <div class="sd-cols">
+          <form class="admin-form" id="lesson-form">
+            <h3 id="lesson-form-title">Add a lesson</h3>
+            <input type="hidden" name="id">
+            <div class="row2">
+              <label>Date and time<input type="datetime-local" name="starts_at" required></label>
+              <label>Length<select name="minutes"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min</option><option value="90">90 min</option></select></label>
+            </div>
+            <div class="row2">
+              <label>Status<select name="status"><option value="upcoming">Upcoming</option><option value="completed">Completed</option><option value="cancelled">Cancelled (lesson goes back)</option><option value="no_show">No-show (lesson used)</option></select></label>
+              <label>From package<select name="package_id"><option value="">No package (single lesson)</option></select></label>
+            </div>
+            <label>What we covered<input name="topic" maxlength="200" placeholder="e.g. Phrasal verbs for meetings"></label>
+            <label>Note for the student (optional)<textarea name="note" maxlength="2000" rows="2" placeholder="e.g. Homework: write 5 sentences using the new verbs"></textarea></label>
+            <p class="auth-msg" role="alert" hidden></p>
+            <div class="form-actions"><button class="btn btn-blue btn-sm" type="submit">Save lesson</button><button type="button" class="link-btn plain" id="lesson-cancel" hidden>Cancel editing</button></div>
+          </form>
+          <form class="admin-form" id="package-form">
+            <h3>Add a package</h3>
+            <label>Package name<input name="title" required maxlength="120" placeholder="e.g. 10 × 60-min Business English"></label>
+            <div class="row2">
+              <label>Number of lessons<input type="number" name="lessons_total" min="1" max="500" value="10" required></label>
+              <label>Bought on<input type="date" name="purchased_on" required></label>
+            </div>
+            <label>Note (optional)<input name="note" maxlength="500" placeholder="e.g. Paid by PayPal"></label>
+            <p class="auth-msg" role="alert" hidden></p>
+            <button class="btn btn-blue btn-sm" type="submit">Add package</button>
+            <div id="sd-packages" class="pkg-list"></div>
+          </form>
+        </div>
+        <h3 class="sd-h3">Lessons</h3>
+        <div class="table-wrap"><table class="student-table lesson-table">
+          <thead><tr><th>Date</th><th>Length</th><th>Status</th><th>What we covered</th><th></th></tr></thead>
+          <tbody id="sd-lessons"></tbody>
+        </table></div>
+      </div>
       <div class="admin-panel" data-panel="students">
       <div class="admin-bar">
         <input id="student-search" type="search" placeholder="Search name, email, country, goal…" aria-label="Search students">
@@ -64,6 +104,7 @@
         <a href="#" class="btn btn-ghost btn-sm" data-logout>Log out</a>
       </div>
       <p id="student-count" class="admin-count"></p>
+      <p class="admin-hint">Click a student's name to add packages and lessons.</p>
       <p class="auth-msg" role="alert" hidden></p>
       <div class="table-wrap"><table class="student-table">
         <thead><tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Country</th><th>Level</th><th>Goal</th><th>Joined</th></tr></thead>
