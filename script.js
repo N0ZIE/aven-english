@@ -314,9 +314,64 @@ function showTimeStep(lenKey, item) {
   }, 8000);
 }
 
+// ---------- Course details popup (Programs page) ----------
+const COURSE_INFO = {
+  foundations: { intro: 'For complete beginners. Learn to introduce yourself, talk about your family and your day, and manage simple everyday conversations.',
+    cando: ['Introduce yourself and spell your name', 'Talk about your family, job and home', 'Describe your daily routine and tell the time', 'Say what you like and order in a café'] },
+  everyday: { intro: 'Build on the basics and start talking about everyday life: routines, shopping, food, directions and plans.',
+    cando: ['Talk about what you did last weekend', 'Shop, order food and ask for directions', 'Describe people, places and your routine in more detail', 'Make simple plans with friends'] },
+  reallife: { intro: 'Handle real situations with confidence: travel, appointments and natural small talk.',
+    cando: ['Get around when you travel: hotels, transport, tickets', 'Make appointments and simple phone calls', 'Make small talk with colleagues and neighbours', 'Describe past experiences in a simple story'] },
+  growing: { intro: 'Move into independent speaking: share experiences and opinions and keep a conversation going.',
+    cando: ['Tell a story about something that happened to you', 'Give your opinion and say why', 'Keep a conversation going on familiar topics', 'Deal with most situations when you travel'] },
+  expressing: { intro: 'Explain, compare and give reasons in detail, so people understand exactly what you mean.',
+    cando: ['Explain a problem and suggest solutions', 'Compare options and give clear reasons', 'Agree and disagree politely', 'Describe your plans, hopes and ambitions'] },
+  speaking: { intro: 'Speak fluently on a wide range of topics with less hesitation, at work and in daily life.',
+    cando: ['Discuss a wide range of topics fluently', 'Present and defend your point of view', 'Follow and join fast, natural conversations', 'Handle unexpected questions with confidence'] },
+  confident: { intro: 'Polish your English to speak accurately and persuasively in any situation.',
+    cando: ['Speak accurately with a wide range of vocabulary', 'Persuade, negotiate and debate', 'Adjust your tone for formal and informal situations', 'Give clear, well-organised talks and presentations'] },
+  ielts: { intro: 'A structured 12-week plan for the IELTS exam, focused on the speaking and writing tasks where personal feedback helps most.',
+    cando: ['Answer all three Speaking test parts with confidence', 'Plan and write Task 1 and Task 2 answers', 'Use exam strategies for Listening and Reading', 'Know your likely band score before test day'],
+    included: ['36 one-to-one lessons, 60 minutes each', '3 lessons a week for 12 weeks', 'Speaking and writing practice for every task type', 'Mock tests with band-score feedback', 'Personal workbook with marked homework'] }
+};
+const LEVEL_INCLUDED = ['36 one-to-one lessons, 60 minutes each', '3 lessons a week for 12 weeks', 'Personal shared workbook with weekly homework, marked by Nozizwe', 'Progress check in week 6', 'End-of-level speaking test and certificate in week 12', 'Your lessons and progress in your student portal'];
+const cOverlay = document.querySelector('.course-overlay');
+let cCard = null;
+function courseItem(card) {
+  const [option, price] = card.dataset.options.split(';')[0].split('|');
+  return { name: card.dataset.name, option, price };
+}
+function openCourse(card) {
+  const info = COURSE_INFO[card.id]; if (!cOverlay || !info) return false;
+  cCard = card;
+  const item = courseItem(card);
+  cOverlay.querySelector('.cm-lvl').textContent = card.querySelector('.lvl').textContent;
+  cOverlay.querySelector('#cm-title').textContent = card.querySelector('h3').textContent;
+  cOverlay.querySelector('.cm-intro').textContent = info.intro;
+  const fill = (sel, arr) => { const ul = cOverlay.querySelector(sel); ul.innerHTML = ''; arr.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); };
+  fill('.cm-included', info.included || LEVEL_INCLUDED);
+  fill('.cm-cando', info.cando);
+  cOverlay.querySelector('.cm-step-end').innerHTML = card.id === 'ielts'
+    ? '<b>Mock test and feedback</b> to see your likely band score before the exam.'
+    : '<b>Speaking test in week 12:</b> pass, get your certificate, and move up to the next level.';
+  cOverlay.querySelector('.cm-price').textContent = money(item.price).replace('.00', '');
+  cOverlay.querySelector('.cm-per').textContent = 'about ' + money(item.price / 36) + ' per lesson';
+  cOverlay.querySelector('.cm-enrol').textContent = 'Enrol now · ' + money(item.price).replace('.00', '');
+  cOverlay.hidden = false;
+  cOverlay.querySelector('.cm-close').focus();
+  return true;
+}
+function closeCourse() { if (cOverlay) cOverlay.hidden = true; }
+cOverlay?.querySelector('.cm-close').addEventListener('click', closeCourse);
+cOverlay?.addEventListener('click', e => { if (e.target === cOverlay) closeCourse(); });
+cOverlay?.querySelector('.cm-enrol').addEventListener('click', () => { closeCourse(); addItem(courseItem(cCard)); });
+document.querySelectorAll('.course-more').forEach(b => b.addEventListener('click', () => openCourse(b.closest('.course'))));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCourse(); });
+
 document.querySelectorAll('.book-now').forEach(btn => {
   btn.addEventListener('click', () => {
     const card = btn.closest('[data-options],[data-prices]');
+    if (card.classList.contains('course') && openCourse(card)) return;
     if (!card.dataset.prices) {
       const opts = card.dataset.options.split(';').map(o => o.split('|'));
       if (opts.length === 1) {

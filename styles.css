@@ -381,7 +381,8 @@ img{max-width:100%;display:block}
 /* Alignment: cards share rows so titles, text, details and prices line up */
 .sq{aspect-ratio:auto;overflow:visible;display:grid;grid-template-rows:subgrid;row-gap:0;min-height:0}
 .sqgrid .sq{grid-row:span 4}
-.sqgrid .sq.course{grid-row:span 5}
+.sqgrid .sq.course{grid-row:span 6}
+.sq .course-more{align-self:end;justify-self:start;margin:0 0 12px}
 .sq-icon,.sq .lvl{align-self:start}
 .sq .lvl{justify-self:start;margin-bottom:12px}
 .sq h3{align-self:start}
@@ -670,3 +671,30 @@ button.btn-ghost{background:transparent}
 .contact-item .icon i{font-size:1.5rem;color:var(--blue)}
 .contact-item:hover .icon{background:var(--blue)} .contact-item:hover .icon i{color:#fff}
 .contact-item .icon{transition:.2s} .contact-item .icon i{transition:.2s}
+/* Course details popup */
+.course-more{background:none;border:0;padding:0;margin:6px 0 10px;align-self:flex-start;flex-shrink:0;font:600 .9rem "Inter",sans-serif;color:var(--blue);cursor:pointer;text-align:left}
+.course.ielts .course-more{color:var(--yellow)}
+.course-more:hover{text-decoration:underline}
+.course-more i{font-size:.75rem;margin-left:4px}
+.course-overlay{position:fixed;inset:0;background:rgba(8,20,48,.55);z-index:120;display:grid;place-items:center;padding:20px}
+.course-overlay[hidden]{display:none}
+.course-modal{position:relative;background:#fff;border-radius:22px;padding:32px;width:min(760px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 60px rgba(8,20,48,.25);color:var(--navy-900)}
+.course-modal .cm-lvl{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.04em;color:var(--blue);background:var(--blue-soft);padding:4px 10px;border-radius:999px}
+.course-modal h3{font-size:1.7rem;margin:10px 0 6px}
+.course-modal h4{font-size:1rem;margin:20px 0 8px;color:var(--navy-800)}
+.cm-intro{color:var(--muted)}
+.cm-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cm-list{list-style:none;padding:0;margin:0}
+.cm-list li{position:relative;padding:5px 0 5px 26px;font-size:.95rem}
+.cm-list li::before{content:"\f00c";font-family:"Font Awesome 6 Free";font-weight:900;position:absolute;left:0;top:6px;color:var(--blue);font-size:.85rem}
+.cm-cando li::before{content:"\f4ad";font-weight:400;color:#e0a800}
+.cm-steps{padding-left:20px;margin:0}
+.cm-steps li{padding:4px 0;font-size:.95rem}
+.cm-policy{margin-top:14px;font-size:.88rem;color:var(--muted);background:#f5f7fc;border-radius:10px;padding:10px 14px}
+.cm-policy a,.cm-trial a{color:var(--blue)}
+.cm-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid #eef1f7;flex-wrap:wrap}
+.cm-foot small{display:block;color:var(--muted);font-size:.8rem}
+.cm-foot b{font:700 1.6rem "Poppins",sans-serif;margin-right:8px}
+.cm-per{color:var(--muted);font-size:.88rem}
+.cm-trial{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+@media (max-width:640px){.cm-cols{grid-template-columns:1fr;gap:0}.course-modal{padding:24px}.cm-foot .btn{width:100%}}
